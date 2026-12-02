@@ -1,0 +1,62 @@
+---
+import { Image, PortableText } from "emdash/ui";
+import "../../styles/prose.css";
+const { value, blockKey } = Astro.props;
+const imageLeft = value.image_position === "links";
+---
+
+<section class="band" id={blockKey}>
+	<div class={`frame section block-ti ${imageLeft ? "is-left" : ""} ${value.image ? "has-image" : ""}`}>
+		<div class="block-ti__content">
+			{value.eyebrow && <p class="eyebrow">{value.eyebrow}</p>}
+			{value.heading && <h2 class="block-head__title">{value.heading}</h2>}
+			{value.body && (
+				<div class="prose block-ti__body">
+					<PortableText value={value.body} />
+				</div>
+			)}
+		</div>
+		{value.image ? (
+			<div class="block-ti__media">
+				<Image image={value.image} />
+			</div>
+		) : (
+			<div class="block-ti__placeholder" aria-hidden="true">
+				<span class="eyebrow">Bild im Admin hinzufügen</span>
+			</div>
+		)}
+	</div>
+</section>
+
+<style>
+	.block-ti {
+		display: grid;
+		gap: var(--spacing-10);
+		align-items: center;
+	}
+	.block-ti__body {
+		margin-top: var(--spacing-5);
+	}
+	.block-ti__media :global(img) {
+		width: 100%;
+		height: auto;
+		border-radius: var(--radius-xl);
+	}
+	.block-ti__placeholder {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 4 / 3;
+		border-radius: var(--radius-xl);
+		background: var(--color-fill);
+		box-shadow: inset 0 0 0 1px var(--color-border);
+	}
+	@media (min-width: 960px) {
+		.block-ti {
+			grid-template-columns: 1fr 1fr;
+			gap: clamp(2rem, 1rem + 4vw, 6rem);
+		}
+		.block-ti.is-left .block-ti__content {
+			order: 2;
+		}
+	}
+</style>

@@ -1,0 +1,46 @@
+---
+const { value, blockKey } = Astro.props;
+const items = value.items ?? [];
+---
+
+<section class="band" id={blockKey}>
+	<div class="frame section">
+		{value.heading && <p class="eyebrow block-stats__heading">{value.heading}</p>}
+		<dl class="block-stats">
+			{items.map((item: any) => (
+				<div class="block-stats__item">
+					<dt class="block-stats__label">{item.label}</dt>
+					<dd class="block-stats__value">{item.value}</dd>
+				</div>
+			))}
+		</dl>
+	</div>
+</section>
+
+<style>
+	.block-stats__heading {
+		margin-bottom: var(--spacing-6);
+	}
+	.block-stats {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+		gap: var(--spacing-8);
+	}
+	.block-stats__item {
+		display: flex;
+		flex-direction: column-reverse;
+		gap: var(--spacing-2);
+		padding-top: var(--spacing-4);
+		border-top: 1px solid var(--color-border);
+	}
+	.block-stats__value {
+		font-size: var(--font-size-5xl);
+		font-weight: var(--font-weight-display, 600);
+		letter-spacing: -0.03em;
+		line-height: 1;
+	}
+	.block-stats__label {
+		color: var(--color-text-secondary);
+		font-size: var(--font-size-sm);
+	}
+</style>

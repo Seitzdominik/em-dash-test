@@ -1,0 +1,62 @@
+---
+const { value, blockKey } = Astro.props;
+const items = value.items ?? [];
+---
+
+<section class="band" id={blockKey}>
+	<div class="frame section block-faq">
+		<header class="block-head">
+			{value.eyebrow && <p class="eyebrow">{value.eyebrow}</p>}
+			{value.heading && <h2 class="block-head__title">{value.heading}</h2>}
+		</header>
+		<div class="block-faq__list">
+			{items.map((item: any) => (
+				<details class="block-faq__item">
+					<summary>{item.question}</summary>
+					{item.answer && <p>{item.answer}</p>}
+				</details>
+			))}
+		</div>
+	</div>
+</section>
+
+<style>
+	.block-faq {
+		display: grid;
+		gap: var(--spacing-8);
+	}
+	.block-faq__item {
+		border-bottom: 1px solid var(--color-border);
+	}
+	.block-faq__item summary {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--spacing-4);
+		padding-block: var(--spacing-5);
+		cursor: pointer;
+		font-weight: 500;
+		list-style: none;
+	}
+	.block-faq__item summary::-webkit-details-marker {
+		display: none;
+	}
+	.block-faq__item summary::after {
+		content: "+";
+		font-family: var(--font-mono);
+		color: var(--color-muted);
+		transition: rotate 0.2s;
+	}
+	.block-faq__item[open] summary::after {
+		rotate: 45deg;
+	}
+	.block-faq__item p {
+		padding-bottom: var(--spacing-5);
+		color: var(--color-text-secondary);
+		max-width: 65ch;
+	}
+	@media (min-width: 960px) {
+		.block-faq {
+			grid-template-columns: minmax(14rem, 1fr) 2fr;
+		}
+	}
+</style>

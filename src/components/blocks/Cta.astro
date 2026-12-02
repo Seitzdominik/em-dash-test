@@ -1,0 +1,41 @@
+---
+const { value, blockKey } = Astro.props;
+---
+
+<section class="band" id={blockKey}>
+	<div class="frame section">
+		<div class="block-cta">
+			<h2 class="block-cta__title">{value.heading}</h2>
+			{value.text && <p class="block-cta__text">{value.text}</p>}
+			{value.button_label && value.button_url && (
+				<a class="btn block-cta__btn" href={value.button_url}>{value.button_label}</a>
+			)}
+		</div>
+	</div>
+</section>
+
+<style>
+	.block-cta {
+		display: grid;
+		justify-items: center;
+		text-align: center;
+		gap: var(--spacing-4);
+		padding: clamp(2.5rem, 1.5rem + 4vw, 5rem) var(--spacing-6);
+		background: var(--color-surface);
+		border-radius: var(--radius-xl);
+		box-shadow: inset 0 0 0 1px var(--color-border), var(--shadow-card);
+	}
+	.block-cta__title {
+		font-size: var(--font-size-4xl);
+		letter-spacing: -0.02em;
+		line-height: 1.1;
+		max-width: 20ch;
+	}
+	.block-cta__text {
+		color: var(--color-text-secondary);
+		max-width: 50ch;
+	}
+	.block-cta__btn {
+		margin-top: var(--spacing-4);
+	}
+</style>

@@ -1,0 +1,53 @@
+---
+const { value, blockKey } = Astro.props;
+const items = value.items ?? [];
+---
+
+<section class="band" id={blockKey}>
+	<div class="frame section block-features">
+		<header class="block-head">
+			{value.eyebrow && <p class="eyebrow">{value.eyebrow}</p>}
+			{value.heading && <h2 class="block-head__title">{value.heading}</h2>}
+			{value.intro && <p class="block-head__intro">{value.intro}</p>}
+		</header>
+		<ul class="block-features__grid">
+			{items.map((item: any, i: number) => (
+				<li class="block-card">
+					<span class="block-card__num">{String(i + 1).padStart(2, "0")}</span>
+					<h3 class="block-card__title">{item.title}</h3>
+					{item.text && <p class="block-card__text">{item.text}</p>}
+				</li>
+			))}
+		</ul>
+	</div>
+</section>
+
+<style>
+	.block-features__grid {
+		display: grid;
+		gap: var(--spacing-4);
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+		list-style: none;
+		padding: 0;
+	}
+	.block-card {
+		padding: var(--spacing-6);
+		background: var(--color-surface);
+		border-radius: var(--radius-xl);
+		box-shadow: inset 0 0 0 1px var(--color-border), var(--shadow-card);
+	}
+	.block-card__num {
+		font-family: var(--font-mono);
+		font-size: var(--font-size-label);
+		color: var(--color-muted);
+	}
+	.block-card__title {
+		margin-top: var(--spacing-4);
+		font-size: var(--font-size-lg);
+	}
+	.block-card__text {
+		margin-top: var(--spacing-2);
+		color: var(--color-text-secondary);
+		font-size: var(--font-size-sm);
+	}
+</style>

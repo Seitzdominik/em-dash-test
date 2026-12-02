@@ -1,0 +1,18 @@
+/* Shared heading styles for page-builder sections */
+.block-head {
+	display: grid;
+	gap: var(--spacing-3);
+	margin-bottom: var(--spacing-8);
+	max-width: 40rem;
+}
+.block-head__title {
+	font-size: var(--font-size-3xl);
+	letter-spacing: -0.02em;
+	line-height: 1.15;
+}
+.block-head__intro {
+	color: var(--color-text-secondary);
+}
+.eyebrow + .block-head__title {
+	margin-top: var(--spacing-1);
+}

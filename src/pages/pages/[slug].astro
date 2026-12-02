@@ -5,7 +5,14 @@ import {
 	decodeSlug,
 	getSiteSettings,
 } from "emdash";
-import { PortableText } from "emdash/ui";
+import { Blocks, PortableText, defineBlockComponents } from "emdash/ui";
+import Hero from "../../components/blocks/Hero.astro";
+import Features from "../../components/blocks/Features.astro";
+import TextImage from "../../components/blocks/TextImage.astro";
+import Stats from "../../components/blocks/Stats.astro";
+import Faq from "../../components/blocks/Faq.astro";
+import Cta from "../../components/blocks/Cta.astro";
+import "../../components/blocks/blocks.css";
 import Base from "../../layouts/Base.astro";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 import "../../styles/prose.css";
@@ -29,6 +36,18 @@ const seo = getSeoMeta(page, {
 	siteUrl: Astro.url.origin,
 	path: Astro.url.pathname.replace(/\/$/, ""),
 });
+
+// Page builder: if the page has sections, render them full-width
+const sections = (page.data as any).sections ?? [];
+const hasSections = Array.isArray(sections) && sections.length > 0;
+const blockComponents = defineBlockComponents({
+	hero: Hero,
+	features: Features,
+	text_image: TextImage,
+	stats: Stats,
+	faq: Faq,
+	cta: Cta,
+});
 ---
 
 <Base
@@ -39,6 +58,9 @@ const seo = getSeoMeta(page, {
 	robots={seo.robots}
 	content={{ collection: "pages", id: page.data.id, slug }}
 >
+	{hasSections ? (
+		<Blocks value={sections} components={blockComponents} />
+	) : (
 	<article class="band page">
 		<div class="frame page__layout">
 			<header class="page__header">
@@ -50,6 +72,7 @@ const seo = getSeoMeta(page, {
 			</div>
 		</div>
 	</article>
+	)}
 </Base>
 
 <style>
