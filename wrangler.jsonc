@@ -9,6 +9,12 @@
 			"binding": "DB",
 			"database_name": "em-dash-test-db","database_id": "76a67aef-419e-4766-a517-f68cf4e13063",
 		},
+		// Einwilligungs-Protokoll des Cookie-Banners (getrennt von EmDash)
+		{
+			"binding": "CONSENT_DB",
+			"database_name": "consent-log",
+			"database_id": "00828530-98de-4585-8551-26942368270c",
+		},
 	],
 	"r2_buckets": [
 		{

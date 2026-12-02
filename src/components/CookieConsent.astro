@@ -1,0 +1,193 @@
+---
+/**
+ * Cookie-Banner (CookieConsent v3) mit Google Consent Mode v2
+ * und Protokollierung der Einwilligungen in D1 (/api/consent).
+ *
+ * Neue Dienste: Skript mit type="text/plain" und data-category="analytics"
+ * bzw. "marketing" einbinden -> es lädt erst nach Zustimmung.
+ */
+---
+
+<!-- Consent Mode v2: Standard = alles abgelehnt, bevor irgendein Google-Tag lädt -->
+<script is:inline>
+	window.dataLayer = window.dataLayer || [];
+	function gtag() { dataLayer.push(arguments); }
+	gtag("consent", "default", {
+		ad_storage: "denied",
+		ad_user_data: "denied",
+		ad_personalization: "denied",
+		analytics_storage: "denied",
+		functionality_storage: "granted",
+		security_storage: "granted",
+		wait_for_update: 500,
+	});
+</script>
+
+<script>
+	import "vanilla-cookieconsent/dist/cookieconsent.css";
+	import * as CookieConsent from "vanilla-cookieconsent";
+
+	// Bei Änderung der Texte/Dienste erhöhen -> alle Besucher werden neu gefragt
+	const REVISION = 1;
+
+	function updateGoogleConsent() {
+		const analytics = CookieConsent.acceptedCategory("analytics");
+		const marketing = CookieConsent.acceptedCategory("marketing");
+		const g = (window as any).gtag;
+		if (typeof g !== "function") return;
+		g("consent", "update", {
+			analytics_storage: analytics ? "granted" : "denied",
+			ad_storage: marketing ? "granted" : "denied",
+			ad_user_data: marketing ? "granted" : "denied",
+			ad_personalization: marketing ? "granted" : "denied",
+		});
+	}
+
+	function logConsent(event: "first" | "change") {
+		const cookie = CookieConsent.getCookie();
+		const prefs = CookieConsent.getUserPreferences();
+		const payload = JSON.stringify({
+			consentId: cookie.consentId,
+			event,
+			acceptType: prefs.acceptType,
+			accepted: prefs.acceptedCategories,
+			rejected: prefs.rejectedCategories,
+			revision: cookie.revision,
+			path: location.pathname,
+		});
+		// sendBeacon überlebt auch einen direkten Seitenwechsel
+		const blob = new Blob([payload], { type: "application/json" });
+		if (!navigator.sendBeacon?.("/api/consent", blob)) {
+			fetch("/api/consent", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: payload,
+				keepalive: true,
+			}).catch(() => {});
+		}
+	}
+
+	CookieConsent.run({
+		revision: REVISION,
+		cookie: { name: "cc_cookie", expiresAfterDays: 182 },
+		guiOptions: {
+			consentModal: { layout: "box", position: "bottom left", equalWeightButtons: true },
+			preferencesModal: { layout: "box", equalWeightButtons: true },
+		},
+		categories: {
+			necessary: { enabled: true, readOnly: true },
+			analytics: {},
+			marketing: {},
+		},
+		onFirstConsent: () => logConsent("first"),
+		onChange: () => logConsent("change"),
+		onConsent: () => updateGoogleConsent(),
+		language: {
+			default: "de",
+			translations: {
+				de: {
+					consentModal: {
+						title: "Wir respektieren deine Privatsphäre",
+						description:
+							"Wir verwenden notwendige Cookies, damit diese Website funktioniert. Mit deiner Zustimmung nutzen wir zusätzlich Statistik- und Marketing-Dienste, um unser Angebot zu verbessern. Du kannst deine Auswahl jederzeit über „Cookie-Einstellungen“ im Footer ändern.",
+						acceptAllBtn: "Alle akzeptieren",
+						acceptNecessaryBtn: "Nur notwendige",
+						showPreferencesBtn: "Einstellungen",
+						footer: '<a href="/pages/datenschutz">Datenschutz</a> <a href="/pages/impressum">Impressum</a>',
+					},
+					preferencesModal: {
+						title: "Cookie-Einstellungen",
+						acceptAllBtn: "Alle akzeptieren",
+						acceptNecessaryBtn: "Nur notwendige",
+						savePreferencesBtn: "Auswahl speichern",
+						closeIconLabel: "Schließen",
+						sections: [
+							{
+								description:
+									"Hier kannst du festlegen, welche Kategorien wir verwenden dürfen. Notwendige Cookies sind für den Betrieb der Website erforderlich und können nicht deaktiviert werden.",
+							},
+							{
+								title: "Notwendig",
+								description:
+									"Speichern z. B. deine Cookie-Auswahl und die gewählte Farbdarstellung (hell/dunkel).",
+								linkedCategory: "necessary",
+							},
+							{
+								title: "Statistik",
+								description:
+									"Helfen uns zu verstehen, wie Besucher die Website nutzen (z. B. Google Analytics).",
+								linkedCategory: "analytics",
+							},
+							{
+								title: "Marketing",
+								description:
+									"Ermöglichen das Messen und Ausspielen von Werbung (z. B. Meta Pixel, Google Ads).",
+								linkedCategory: "marketing",
+							},
+							{
+								title: "Weitere Informationen",
+								description:
+									'Details findest du in unserer <a href="/pages/datenschutz">Datenschutzerklärung</a>.',
+							},
+						],
+					},
+				},
+			},
+		},
+	});
+</script>
+
+<style is:global>
+	/* Banner an die Design-Tokens der Vorlage anpassen (hell & dunkel automatisch) */
+	#cc-main {
+		--cc-font-family: var(--font-body);
+		--cc-bg: var(--color-surface);
+		--cc-primary-color: var(--color-text);
+		--cc-secondary-color: var(--color-text-secondary);
+		--cc-link-color: var(--color-text);
+		--cc-btn-border-radius: var(--radius-full);
+		--cc-modal-border-radius: var(--radius-xl);
+		--cc-btn-primary-bg: var(--color-brand);
+		--cc-btn-primary-color: var(--color-on-brand);
+		--cc-btn-primary-border-color: var(--color-brand);
+		--cc-btn-primary-hover-bg: var(--color-brand-hover);
+		--cc-btn-primary-hover-color: var(--color-on-brand);
+		--cc-btn-primary-hover-border-color: var(--color-brand-hover);
+		--cc-btn-secondary-bg: var(--color-surface);
+		--cc-btn-secondary-color: var(--color-text);
+		--cc-btn-secondary-border-color: var(--color-border);
+		--cc-btn-secondary-hover-bg: var(--color-fill);
+		--cc-btn-secondary-hover-color: var(--color-text);
+		--cc-btn-secondary-hover-border-color: var(--color-border-strong);
+		--cc-separator-border-color: var(--color-border);
+		--cc-toggle-on-bg: var(--color-brand);
+		--cc-toggle-on-knob-bg: var(--color-surface);
+		--cc-toggle-off-bg: var(--color-muted);
+		--cc-toggle-readonly-bg: var(--color-border);
+		--cc-cookie-category-block-bg: var(--color-fill);
+		--cc-cookie-category-block-border: var(--color-border);
+		--cc-cookie-category-block-hover-bg: var(--color-fill);
+		--cc-cookie-category-block-hover-border: var(--color-border-strong);
+		--cc-cookie-category-expanded-block-bg: var(--color-surface);
+		--cc-cookie-category-expanded-block-hover-bg: var(--color-fill);
+		--cc-footer-bg: var(--color-fill);
+		--cc-footer-color: var(--color-text-secondary);
+		--cc-footer-border-color: var(--color-border);
+		--cc-overlay-bg: rgb(0 0 0 / 0.5);
+	}
+	#cc-main .cm__title,
+	#cc-main .pm__title {
+		font-weight: var(--font-weight-heading, 600);
+		letter-spacing: -0.01em;
+	}
+	.cookie-settings-link {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+		cursor: pointer;
+	}
+</style>
