@@ -23,12 +23,25 @@ async function ensureTable(db: D1Database) {
 				rejected TEXT NOT NULL,
 				revision INTEGER,
 				path TEXT,
-				country TEXT
+				country TEXT,
+				site TEXT,
+				host TEXT
 			)`,
 		)
 		.run();
+	// Ältere Tabellen ohne Projekt-Spalten nachrüsten
+	for (const col of ["site", "host"]) {
+		try {
+			await db.prepare(`ALTER TABLE consent_log ADD COLUMN ${col} TEXT`).run();
+		} catch {
+			// Spalte existiert bereits
+		}
+	}
 	await db
 		.prepare("CREATE INDEX IF NOT EXISTS idx_consent_log_consent_id ON consent_log (consent_id)")
+		.run();
+	await db
+		.prepare("CREATE INDEX IF NOT EXISTS idx_consent_log_site ON consent_log (site, created_at)")
 		.run();
 	tableReady = true;
 }
@@ -60,12 +73,15 @@ export const POST: APIRoute = async ({ request }) => {
 	const path = typeof body?.path === "string" ? body.path.slice(0, 200) : null;
 	// Nur das Land (von Cloudflare), keine IP-Adresse
 	const country = ((request as any).cf?.country as string | undefined) ?? null;
+	// Projekt-Kennung kommt aus wrangler.jsonc (vars.CONSENT_SITE), nicht vom Browser
+	const site = String((env as any).CONSENT_SITE ?? "unbekannt");
+	const host = new URL(request.url).host;
 
 	await ensureTable(db);
 	await db
 		.prepare(
-			`INSERT INTO consent_log (consent_id, event, accept_type, accepted, rejected, revision, path, country)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+			`INSERT INTO consent_log (consent_id, event, accept_type, accepted, rejected, revision, path, country, site, host)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		)
 		.bind(
 			consentId,
@@ -76,6 +92,8 @@ export const POST: APIRoute = async ({ request }) => {
 			revision,
 			path,
 			country,
+			site,
+			host,
 		)
 		.run();
 

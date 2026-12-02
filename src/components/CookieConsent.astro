@@ -153,27 +153,56 @@
 		--cc-btn-primary-hover-bg: var(--color-brand-hover);
 		--cc-btn-primary-hover-color: var(--color-on-brand);
 		--cc-btn-primary-hover-border-color: var(--color-brand-hover);
-		--cc-btn-secondary-bg: var(--color-surface);
+		--cc-btn-secondary-bg: var(--color-fill);
 		--cc-btn-secondary-color: var(--color-text);
 		--cc-btn-secondary-border-color: var(--color-border);
-		--cc-btn-secondary-hover-bg: var(--color-fill);
+		--cc-btn-secondary-hover-bg: var(--color-fill-strong);
 		--cc-btn-secondary-hover-color: var(--color-text);
 		--cc-btn-secondary-hover-border-color: var(--color-border-strong);
 		--cc-separator-border-color: var(--color-border);
 		--cc-toggle-on-bg: var(--color-brand);
-		--cc-toggle-on-knob-bg: var(--color-surface);
+		--cc-toggle-on-knob-bg: var(--color-on-brand);
+		--cc-toggle-off-knob-bg: var(--color-surface);
+		--cc-toggle-enabled-icon-color: var(--color-brand);
+		--cc-toggle-disabled-icon-color: var(--color-muted);
+		--cc-toggle-readonly-knob-bg: var(--color-surface);
+		--cc-toggle-readonly-knob-icon-color: var(--color-muted);
 		--cc-toggle-off-bg: var(--color-muted);
-		--cc-toggle-readonly-bg: var(--color-border);
+		--cc-toggle-readonly-bg: var(--color-border-strong);
 		--cc-cookie-category-block-bg: var(--color-fill);
 		--cc-cookie-category-block-border: var(--color-border);
 		--cc-cookie-category-block-hover-bg: var(--color-fill);
 		--cc-cookie-category-block-hover-border: var(--color-border-strong);
-		--cc-cookie-category-expanded-block-bg: var(--color-surface);
+		--cc-cookie-category-expanded-block-bg: var(--color-fill);
 		--cc-cookie-category-expanded-block-hover-bg: var(--color-fill);
 		--cc-footer-bg: var(--color-fill);
 		--cc-footer-color: var(--color-text-secondary);
 		--cc-footer-border-color: var(--color-border);
 		--cc-overlay-bg: rgb(0 0 0 / 0.5);
+	}
+	/* Die Bibliothek setzt Buttons mit "all: initial" zurück – dabei geht auch
+	   color-scheme verloren und light-dark() fällt auf die helle Variante.
+	   Hier wieder vom Elternelement übernehmen. */
+	html #cc-main button,
+	html #cc-main .pm__section-title {
+		color-scheme: inherit;
+	}
+	html #cc-main .pm__section-title {
+		color: var(--cc-primary-color);
+	}
+	html #cc-main .pm__section--toggle,
+	html #cc-main .pm__section--toggle .pm__section-title {
+		border-radius: var(--radius-lg);
+	}
+	html #cc-main .pm__section--toggle.is-expanded .pm__section-title {
+		border-bottom-left-radius: 0;
+		border-bottom-right-radius: 0;
+	}
+	html #cc-main .pm__section-desc-wrapper {
+		border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+	}
+	html #cc-main .pm__close-btn {
+		border-radius: var(--radius-full);
 	}
 	#cc-main .cm__title,
 	#cc-main .pm__title {

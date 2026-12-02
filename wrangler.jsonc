@@ -4,6 +4,10 @@
 	"main": "./src/worker.ts",
 	"compatibility_date": "2026-02-24",
 	"compatibility_flags": ["nodejs_compat"],
+	// Projekt-Kennung für das Einwilligungs-Protokoll (pro Kundenseite anpassen)
+	"vars": {
+		"CONSENT_SITE": "em-dash-test",
+	},
 	"d1_databases": [
 		{
 			"binding": "DB",
