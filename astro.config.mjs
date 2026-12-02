@@ -3,6 +3,8 @@ import react from "@astrojs/react";
 import { d1, r2 } from "@emdash-cms/cloudflare";
 import { defineConfig, fontProviders } from "astro/config";
 import emdash from "emdash/astro";
+import { formsPlugin } from "@emdash-cms/plugin-forms";
+import { smtpMailer } from "./src/plugins/smtp-mailer/descriptor.ts";
 import { Features } from "lightningcss";
 
 export default defineConfig({
@@ -28,6 +30,7 @@ export default defineConfig({
 		emdash({
 			database: d1({ binding: "DB", session: "auto", coalesce: true }),
 			storage: r2({ binding: "MEDIA" }),
+			plugins: [formsPlugin({ defaultSpamProtection: "honeypot" }), smtpMailer()],
 		}),
 	],
 	fonts: [

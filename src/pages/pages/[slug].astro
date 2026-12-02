@@ -12,6 +12,7 @@ import TextImage from "../../components/blocks/TextImage.astro";
 import Stats from "../../components/blocks/Stats.astro";
 import Faq from "../../components/blocks/Faq.astro";
 import Cta from "../../components/blocks/Cta.astro";
+import ContactForm from "../../components/blocks/ContactForm.astro";
 import "../../components/blocks/blocks.css";
 import Base from "../../layouts/Base.astro";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
@@ -47,6 +48,7 @@ const blockComponents = defineBlockComponents({
 	stats: Stats,
 	faq: Faq,
 	cta: Cta,
+	contact_form: ContactForm,
 });
 ---
 
