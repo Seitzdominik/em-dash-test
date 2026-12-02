@@ -59,7 +59,9 @@ const blockComponents = defineBlockComponents({
 	content={{ collection: "pages", id: page.data.id, slug }}
 >
 	{hasSections ? (
-		<Blocks value={sections} components={blockComponents} />
+		<div class="page-sections" {...page.edit.sections}>
+			<Blocks value={sections} components={blockComponents} />
+		</div>
 	) : (
 	<article class="band page">
 		<div class="frame page__layout">

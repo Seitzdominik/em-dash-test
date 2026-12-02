@@ -16,3 +16,15 @@
 .eyebrow + .block-head__title {
 	margin-top: var(--spacing-1);
 }
+
+/* Sections wrapper: keep the band/rail layout as if sections were direct children of <main> */
+.page-sections {
+	display: contents;
+}
+main > .page-sections:first-child > .band:first-child {
+	border-top: 0;
+}
+main > .page-sections:first-child > .band:first-child::before,
+main > .page-sections:first-child > .band:first-child::after {
+	content: none;
+}
