@@ -8,7 +8,7 @@ import {
 } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
 import LiveSearch from "emdash/ui/search";
-import { Font } from "astro:assets";
+import DesignSystemFonts from "../plugins/design-system/DesignSystemFonts.astro";
 import { getSiteLocale } from "../utils/locale";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 import "../styles/tokens.css";
@@ -114,8 +114,7 @@ const year = new Date().getFullYear();
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<Font cssVariable="--font-body" preload />
-		<Font cssVariable="--font-mono" />
+		<DesignSystemFonts />
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
 		<CookieConsent />
