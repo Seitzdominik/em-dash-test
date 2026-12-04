@@ -1,5 +1,19 @@
 This is an EmDash site -- a CMS built on Astro with a full admin UI.
 
+## Project rules (Seitz Dominik Visuals) – these override "Customisation" below
+
+- **Design is controlled by the Design-System plugin** (`src/plugins/design-system/`, admin: Plugins → Design-System). Do not restyle the site in `theme.css` or in component CSS. `theme.css` is only for rare technical exceptions the plugin cannot cover (add a comment explaining why). Fonts are managed by the plugin (self-hosted WOFF2 only) – do not add fonts in `astro.config.mjs` or load fonts from external hosts.
+- **Never hard-code** colours, font sizes, spacing or radii in components. Use the variables:
+  - Colour roles: `--color-bg`, `--color-surface`, `--color-fill`, `--color-text`, `--color-text-secondary`, `--color-muted`, `--color-border`, `--color-brand`, `--color-brand-hover`, `--color-on-brand`; palette: `--primary`, `--secondary`, `--tertiary`, custom palette colours and their shades (e.g. `--primary-50`).
+  - Type: `--font-heading`, `--font-body`, fluid sizes `--text-xs` … `--text-4xl` (or template `--font-size-*`).
+  - Spacing: fluid `--space-4xs` … `--space-4xl` and pairs like `--space-s-m`.
+  - Radii: `--radius`, `--radius-lg`, `--radius-xl`, `--radius-full`. Buttons: `.btn` / `.btn--ghost`.
+  - Check `src/plugins/design-system/engine/` for the available variables before inventing new ones. New colours are added in the plugin palette, not in CSS.
+- Every component must work in light and dark mode.
+- No visual page builder (EmVB is intentionally not used). Page structure: `sections` blocks field (`src/components/blocks/`) and content types with fixed fields + optional `sections`.
+- Legal pages live in the `rechtliches` collection (`/rechtliches/[slug]`) with placeholders from the `stammdaten` collection (`src/utils/stammdaten.ts`).
+- Full guide: `EmDash-Leitfaden.md` in the owner's EmDash folder.
+
 ## Commands
 
 ```bash
