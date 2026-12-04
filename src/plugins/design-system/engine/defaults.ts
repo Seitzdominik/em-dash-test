@@ -44,6 +44,7 @@ export function createDefaultConfig(): DesignSystemConfig {
 	return {
 		schemaVersion: SCHEMA_VERSION,
 		variablePrefix: "",
+		colorMode: "both",
 		colors: structuredClone(DEFAULT_COLORS),
 		roles: {
 			brand: "primary",

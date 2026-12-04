@@ -6,6 +6,7 @@
 	"config": {
 		"schemaVersion": 1,
 		"variablePrefix": "",
+		"colorMode": "both",
 		"colors": [
 			{
 				"id": "primary",

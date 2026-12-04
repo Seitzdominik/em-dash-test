@@ -215,6 +215,45 @@ describe("Formulare", () => {
 	});
 });
 
+describe("Farbschema (nur hell / nur dunkel)", () => {
+	it("Standard „both“: keine Festlegung, Umschalter bleibt", () => {
+		const { css } = generateCss(cfg(), { fonts });
+		expect(css).not.toContain("color-scheme");
+		expect(css).not.toContain("theme-switcher");
+	});
+
+	it("nur dunkel: feste Dunkelwerte, Schema festgenagelt, Umschalter weg, Kontrast nur dunkel", () => {
+		const r = generateCss(cfg((c) => (c.colorMode = "dark")), { fonts });
+		expect(r.css).not.toContain("light-dark(");
+		expect(r.css).toContain(":root,html:root.light,html:root.dark{color-scheme:dark}");
+		expect(r.css).toContain("html .theme-switcher{display:none!important}");
+		expect(rootBlock(r.css)).toContain("--color-bg:#0a0a0a");
+		expect(r.contrast.length).toBeGreaterThan(0);
+		expect(r.contrast.every((c) => c.mode === "dunkel")).toBe(true);
+	});
+
+	it("nur hell: helle Werte, Vorlagen-Tokens unverändert", () => {
+		const r = generateCss(cfg((c) => (c.colorMode = "light")), { fonts });
+		expect(r.css).not.toContain("light-dark(");
+		expect(r.css).toContain("color-scheme:light");
+		expect(rootBlock(r.css)).not.toContain("--color-bg");
+		expect(r.contrast.every((c) => c.mode === "hell")).toBe(true);
+	});
+
+	it("Vorschau-Scope bekommt nur color-scheme, ohne Seiten-Selektoren", () => {
+		const { css } = generateCss(cfg((c) => (c.colorMode = "dark")), { fonts, scope: ".ds-preview" });
+		expect(css).toContain(".ds-preview{color-scheme:dark}");
+		expect(css).not.toContain("theme-switcher");
+	});
+
+	it("ältere Konfiguration ohne colorMode bleibt gültig", () => {
+		const c = cfg() as unknown as Record<string, unknown>;
+		delete c.colorMode;
+		const r = validateConfig(c);
+		expect(r.ok && r.config.colorMode).toBe("both");
+	});
+});
+
 describe("Schriften", () => {
 	it("@font-face nur für gewählte Schriften, Italic nur bei Bedarf, mit Fallback-Metriken", () => {
 		const c = cfg((c) => (c.typography.body = { source: "catalog", family: "lora", weights: [400], italic: false, fallback: "serif" }));

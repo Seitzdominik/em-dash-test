@@ -10,8 +10,8 @@ import { generateCss, type GeneratedCss } from "../engine/generate-css";
 import { validateConfig, type DesignSystemConfig, type ValidationIssue } from "../engine/schema";
 import { exportCoreFile, importCoreFile, type CoreReport } from "../io/core-format";
 import { exportPresetJson, importPresetJson } from "../io/json-format";
-import { download, Field, Section, Segmented, Toggle } from "./fields";
-import { Preview } from "./preview";
+import { download, Field, More, Section, Segmented, Toggle } from "./fields";
+import { Preview, PreviewStyles } from "./preview";
 import { ADMIN_CSS } from "./styles";
 import { ButtonsTab, ColorsTab, FontsTab, LinksTab, RadiiTab, SpacingTab, TypeTab, type Update } from "./tabs";
 
@@ -27,15 +27,28 @@ interface LoadResponse {
 
 type SaveResponse = { ok: true; revision: string; config: DesignSystemConfig } | { ok: false; error: "INVALID" | "CONFLICT"; issues?: ValidationIssue[] };
 
+const ICONS: Record<string, string> = {
+	farben: "M12 22a10 10 0 1 1 10-10c0 2.5-2 3.5-3.5 3.5H16a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22ZM7.5 11.5h.01M10.5 7.5h.01M15.5 8.5h.01",
+	schriften: "M4 7V5h16v2M9 19h6M12 5v14",
+	groessen: "M3 20 8 6l5 14M4.7 15h6.6M15 20l3-8 3 8M15.9 17.6h4.2",
+	abstaende: "M3 4v16M21 4v16M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3",
+	buttons: "M3 8.5A2.5 2.5 0 0 1 5.5 6h13A2.5 2.5 0 0 1 21 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 15.5ZM8 12h8",
+	links: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
+	rundungen: "M4 20v-8a8 8 0 0 1 8-8h8M4 20h0M20 4h0",
+	daten: "M12 3v12M7 10l5 5 5-5M5 21h14",
+	einstellungen: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z",
+};
+
 const TABS = [
-	{ id: "farben", label: "Farben" },
-	{ id: "schriften", label: "Schriften" },
-	{ id: "groessen", label: "Größen" },
-	{ id: "abstaende", label: "Abstände" },
-	{ id: "buttons", label: "Buttons & Formulare" },
-	{ id: "links", label: "Links" },
-	{ id: "rundungen", label: "Bilder & Karten" },
-	{ id: "daten", label: "Import / Export" },
+	{ id: "farben", label: "Farben", intro: "Palette, Farbschema und wo welche Farbe eingesetzt wird." },
+	{ id: "schriften", label: "Schriften", intro: "Schriftarten für Überschriften und Fließtext – alles selbst gehostet." },
+	{ id: "groessen", label: "Schriftgrößen", intro: "Fließende Schriftgrößen von Handy bis Desktop." },
+	{ id: "abstaende", label: "Abstände", intro: "Fließende Abstände und das Seitenlayout." },
+	{ id: "buttons", label: "Buttons & Formulare", intro: "Form und Verhalten der Buttons, Gestaltung der Formulare." },
+	{ id: "links", label: "Links", intro: "Wie Links im Text aussehen." },
+	{ id: "rundungen", label: "Bilder & Karten", intro: "Ecken von Bildern und Karten." },
+	{ id: "daten", label: "Import / Export", intro: "Einstellungen sichern, übertragen oder zurücksetzen.", bottom: true },
+	{ id: "einstellungen", label: "Einstellungen", intro: "Technische Optionen für Entwickler.", bottom: true },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -47,6 +60,8 @@ function tabOfIssue(path: string): TabId {
 	if (path.startsWith("buttons") || path === "output.formStyles") return "buttons";
 	if (path.startsWith("links")) return "links";
 	if (path.startsWith("radii")) return "rundungen";
+	if (path.startsWith("variablePrefix") || path.startsWith("meta") || path.startsWith("output")) return "einstellungen";
+	if (path === "colorMode") return "farben";
 	return "daten";
 }
 
@@ -72,6 +87,23 @@ function DesignSystemPage() {
 	const [tab, setTab] = React.useState<TabId>("farben");
 	const [mode, setMode] = React.useState<"light" | "dark">("light");
 	const [viewport, setViewport] = React.useState<"desktop" | "tablet" | "mobile">("desktop");
+	const [showPreview, setShowPreview] = React.useState<boolean>(() => {
+		try {
+			const v = window.localStorage.getItem("dsa-preview");
+			if (v !== null) return v === "1";
+		} catch {
+			/* kein Speicher */
+		}
+		return window.innerWidth >= 1500;
+	});
+	const togglePreview = (on: boolean) => {
+		setShowPreview(on);
+		try {
+			window.localStorage.setItem("dsa-preview", on ? "1" : "0");
+		} catch {
+			/* egal */
+		}
+	};
 	const [busy, setBusy] = React.useState(false);
 	const [message, setMessage] = React.useState<{ kind: "ok" | "error" | "warn"; text: string; list?: string[] } | null>(null);
 	const lastGood = React.useRef<GeneratedCss | null>(null);
@@ -212,19 +244,37 @@ function DesignSystemPage() {
 	}
 
 	const issueCount = (id: TabId) => issues.filter((i) => tabOfIssue(i.path) === id).length;
-	const failing = generated?.contrast.filter((c) => !c.ok) ?? [];
-	const tabProps = { config: draft, update, issues, generated };
+	const failing = generated?.contrast.filter((c) => !c.ok).length ?? 0;
+	const tabProps = { config: draft, update, issues, generated, fonts };
+	const current = TABS.find((t) => t.id === tab)!;
+	const previewMode = draft.colorMode === "both" ? mode : draft.colorMode;
+	const navButton = (t: (typeof TABS)[number]) => {
+		const n = issueCount(t.id) || (t.id === "farben" && failing ? failing : 0);
+		return (
+			<button key={t.id} type="button" aria-current={tab === t.id ? "page" : undefined} onClick={() => setTab(t.id)}>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+					<path d={ICONS[t.id]} />
+				</svg>
+				{t.label}
+				{n ? <span className="dsa-badge" title={issueCount(t.id) ? "Eingaben prüfen" : "Kontrast-Hinweise"}>{n}</span> : null}
+			</button>
+		);
+	};
 
 	return (
 		<div className="dsa">
 			<style>{ADMIN_CSS}</style>
-			<div className="dsa-top">
+			<PreviewStyles config={validation?.ok ? validation.config : draft} generated={generated} fonts={fonts} />
+			<header className="dsa-head">
 				<div>
 					<h2>Design-System</h2>
-					<p>{saved.exists ? "Eigene Einstellungen aktiv." : "Noch nichts gespeichert – die Website nutzt die Vorlagen-Werte."}</p>
+					<p>{saved.exists ? "Eigene Einstellungen sind auf der Website aktiv." : "Noch nichts gespeichert – die Website nutzt die Werte der Vorlage."}</p>
 				</div>
 				<div className="dsa-actions">
 					<span className={`dsa-status${dirty ? " dsa-status--dirty" : ""}`}>{dirty ? "Ungespeicherte Änderungen" : "Alles gespeichert"}</span>
+					<button type="button" className={`dsa-btn dsa-btn--sm${showPreview ? " is-on" : ""}`} aria-pressed={showPreview} onClick={() => togglePreview(!showPreview)}>
+						Vorschau
+					</button>
 					<button type="button" className="dsa-btn" disabled={!dirty || busy} onClick={() => (setDraft(saved.config), setMessage(null))}>
 						Verwerfen
 					</button>
@@ -232,133 +282,93 @@ function DesignSystemPage() {
 						{busy ? "Speichert …" : "Speichern"}
 					</button>
 				</div>
-			</div>
-			{message ? (
-				<div className={`dsa-msg dsa-msg--${message.kind}`} role="status">
-					{message.text}
-					{message.list?.length ? (
-						<ul>
-							{message.list.map((t) => (
-								<li key={t}>{t}</li>
-							))}
-						</ul>
-					) : null}
-				</div>
-			) : null}
-			{issues.length ? (
-				<div className="dsa-msg dsa-msg--error" role="alert">
-					Bitte korrigieren, damit gespeichert werden kann:
-					<ul>
-						{issues.slice(0, 8).map((i) => (
-							<li key={i.path + i.message}>{describeIssue(i, draft)}</li>
-						))}
-					</ul>
-				</div>
-			) : null}
-			<div className="dsa-layout">
-				<div>
-					<div className="dsa-tabs" role="tablist">
-						{TABS.map((t) => (
-							<button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>
-								{t.label}
-								{issueCount(t.id) ? <span className="dsa-badge">{issueCount(t.id)}</span> : null}
-							</button>
-						))}
+			</header>
+			<div className={`dsa-shell${showPreview ? " dsa-shell--preview" : ""}`}>
+				<nav className="dsa-nav" aria-label="Bereiche">
+					{TABS.filter((t) => !("bottom" in t)).map(navButton)}
+					<div className="dsa-nav__sep" />
+					{TABS.filter((t) => "bottom" in t).map(navButton)}
+				</nav>
+				<main className="dsa-main">
+					<div className="dsa-pagehead">
+						<h2>{current.label}</h2>
+						<p>{current.intro}</p>
 					</div>
-					<div role="tabpanel">
-						{tab === "farben" ? <ColorsTab {...tabProps} /> : null}
-						{tab === "schriften" ? <FontsTab {...tabProps} fonts={fonts} onUpload={upload} onDelete={removeFont} /> : null}
-						{tab === "groessen" ? <TypeTab {...tabProps} /> : null}
-						{tab === "abstaende" ? <SpacingTab {...tabProps} /> : null}
-						{tab === "buttons" ? <ButtonsTab {...tabProps} /> : null}
-						{tab === "links" ? <LinksTab {...tabProps} /> : null}
-						{tab === "rundungen" ? <RadiiTab {...tabProps} /> : null}
-						{tab === "daten" ? (
-							<DataTab
-								config={draft}
-								defaults={defaults}
-								fonts={fonts}
-								generated={generated}
-								update={update}
-								setDraft={setDraft}
-								onReset={resetServer}
-								savedExists={saved.exists}
-								busy={busy}
-							/>
-						) : null}
-					</div>
-				</div>
-				<aside className="dsa-side">
-					<div className="dsa-preview-wrap">
-						<div className="dsa-preview-bar">
-							<strong>Vorschau</strong>
-							<div className="dsa-actions">
-								<Segmented
-									label="Bildschirm"
-									value={viewport}
-									options={[
-										{ value: "desktop", label: "Breit" },
-										{ value: "tablet", label: "Tablet" },
-										{ value: "mobile", label: "Mobil" },
-									]}
-									onChange={setViewport}
-								/>
-								<Segmented
-									label="Modus"
-									value={mode}
-									options={[
-										{ value: "light", label: "Hell" },
-										{ value: "dark", label: "Dunkel" },
-									]}
-									onChange={setMode}
-								/>
-							</div>
-						</div>
-						<div className="dsa-preview-scroll">
-							<Preview
-								config={validation?.ok ? validation.config : draft}
-								generated={generated}
-								fonts={fonts}
-								mode={mode}
-								width={viewport === "tablet" ? 768 : viewport === "mobile" ? 390 : null}
-							/>
-						</div>
-					</div>
-					<Section title="Kontrast (WCAG AA)">
-						{generated ? (
-							<div className="dsa-contrast">
-								{failing.length === 0 ? (
-									<p className="dsa-help">Alle {generated.contrast.length} Prüfungen bestanden (hell und dunkel).</p>
-								) : (
-									<p className="dsa-help">
-										{failing.length} von {generated.contrast.length} Prüfungen unter dem Mindestwert. Speichern ist trotzdem möglich.
-									</p>
-								)}
+					{message ? (
+						<div className={`dsa-msg dsa-msg--${message.kind}`} role="status">
+							{message.text}
+							{message.list?.length ? (
 								<ul>
-									{[...failing, ...generated.contrast.filter((c) => c.ok)].slice(0, failing.length + 6).map((c) => (
-										<li key={`${c.label}-${c.mode}`}>
-											<span className="dsa-dot" style={{ background: c.ok ? "var(--dsa-ok)" : "var(--dsa-danger)" }} aria-hidden />
-											<span style={{ flex: 1 }}>
-												{c.label}{" "}
-												<span className="dsa-help" style={{ display: "inline" }}>
-													({c.mode})
-												</span>
-											</span>
-											<span className="dsa-swatch" style={{ width: 40, height: 20, display: "grid", placeItems: "center", background: c.bg, color: c.fg, fontSize: 11, fontWeight: 600 }}>
-												Aa
-											</span>
-											<span style={{ fontVariantNumeric: "tabular-nums", minWidth: 76, textAlign: "right" }}>
-												{c.ratio.toFixed(2)} : 1 {c.ok ? "" : `(min. ${c.required})`}
-											</span>
-										</li>
+									{message.list.map((t) => (
+										<li key={t}>{t}</li>
 									))}
 								</ul>
+							) : null}
+						</div>
+					) : null}
+					{issues.length ? (
+						<div className="dsa-msg dsa-msg--error" role="alert">
+							Bitte korrigieren, damit gespeichert werden kann:
+							<ul>
+								{issues.slice(0, 8).map((i) => (
+									<li key={i.path + i.message}>{describeIssue(i, draft)}</li>
+								))}
+							</ul>
+						</div>
+					) : null}
+					{tab === "farben" ? <ColorsTab {...tabProps} /> : null}
+					{tab === "schriften" ? <FontsTab {...tabProps} onUpload={upload} onDelete={removeFont} /> : null}
+					{tab === "groessen" ? <TypeTab {...tabProps} /> : null}
+					{tab === "abstaende" ? <SpacingTab {...tabProps} /> : null}
+					{tab === "buttons" ? <ButtonsTab {...tabProps} /> : null}
+					{tab === "links" ? <LinksTab {...tabProps} /> : null}
+					{tab === "rundungen" ? <RadiiTab {...tabProps} /> : null}
+					{tab === "daten" ? (
+						<DataTab config={draft} defaults={defaults} fonts={fonts} setDraft={setDraft} onReset={resetServer} savedExists={saved.exists} busy={busy} />
+					) : null}
+					{tab === "einstellungen" ? <SettingsTab config={draft} generated={generated} update={update} /> : null}
+				</main>
+				{showPreview ? (
+					<aside className="dsa-side" aria-label="Vorschau">
+						<div className="dsa-preview-wrap">
+							<div className="dsa-preview-bar">
+								<strong>Vorschau</strong>
+								<div className="dsa-actions" style={{ gap: 6 }}>
+									<Segmented
+										label="Bildschirm"
+										value={viewport}
+										options={[
+											{ value: "desktop", label: "Desktop" },
+											{ value: "tablet", label: "Tablet" },
+											{ value: "mobile", label: "Handy" },
+										]}
+										onChange={setViewport}
+									/>
+									{draft.colorMode === "both" ? (
+										<Segmented
+											label="Farbschema"
+											value={mode}
+											options={[
+												{ value: "light", label: "Hell" },
+												{ value: "dark", label: "Dunkel" },
+											]}
+											onChange={setMode}
+										/>
+									) : null}
+								</div>
 							</div>
-						) : (
-							<p className="dsa-help">Wird nach gültiger Eingabe berechnet.</p>
-						)}
-					</Section>
-				</aside>
+							<div className="dsa-preview-scroll">
+								<Preview
+									config={validation?.ok ? validation.config : draft}
+									generated={generated}
+									fonts={fonts}
+									mode={previewMode}
+									width={viewport === "tablet" ? 768 : viewport === "mobile" ? 390 : null}
+								/>
+							</div>
+						</div>
+					</aside>
+				) : null}
 			</div>
 		</div>
 	);
@@ -382,14 +392,12 @@ function DataTab(props: {
 	config: DesignSystemConfig;
 	defaults: DesignSystemConfig;
 	fonts: FontAssets;
-	generated: GeneratedCss | null;
-	update: Update;
 	setDraft: (c: DesignSystemConfig) => void;
 	onReset: () => void;
 	savedExists: boolean;
 	busy: boolean;
 }) {
-	const { config, update } = props;
+	const { config } = props;
 	const [report, setReport] = React.useState<{ title: string; kind: "ok" | "error"; core?: CoreReport; lines?: string[] } | null>(null);
 	const jsonRef = React.useRef<HTMLInputElement>(null);
 	const coreRef = React.useRef<HTMLInputElement>(null);
@@ -408,24 +416,47 @@ function DataTab(props: {
 			const r = importCoreFile(text, config, props.fonts.catalog);
 			if (r.ok) {
 				props.setDraft(r.config);
-				setReport({ title: `„${file.name}“ importiert – noch nicht gespeichert. Bitte Vorschau prüfen und speichern.`, kind: "ok", core: r.report });
+				setReport({ title: `„${file.name}“ importiert – noch nicht gespeichert. Bitte in der Vorschau prüfen und speichern.`, kind: "ok", core: r.report });
 			} else setReport({ title: r.error, kind: "error", lines: r.issues?.slice(0, 8).map((i) => `${i.path}: ${i.message}`) });
 		}
 		if (jsonRef.current) jsonRef.current.value = "";
 		if (coreRef.current) coreRef.current.value = "";
 	};
 
-	const prefixOk = /^(?:[a-z][a-z0-9]{0,9}-)?$/.test(config.variablePrefix);
 	return (
 		<>
-			<Section
-				title="Exportieren"
-				intro="Das JSON-Preset enthält alle Einstellungen (zum Sichern oder Übertragen auf eine andere EmDash-Seite). Die .core-Datei öffnet sich im CoreFramework (Farben und Skalen)."
-			>
+			{report ? (
+				<div className={`dsa-msg dsa-msg--${report.kind} dsa-report`}>
+					<strong>{report.title}</strong>
+					{report.lines?.length ? (
+						<ul>
+							{report.lines.map((l) => (
+								<li key={l}>{l}</li>
+							))}
+						</ul>
+					) : null}
+					{report.core ? (
+						<>
+							<ReportList title="Übernommen" items={report.core.applied} />
+							<ReportList title="Hinweise" items={report.core.notes} />
+							<ReportList title="Nicht übernommen" items={report.core.skipped} />
+						</>
+					) : null}
+				</div>
+			) : null}
+			<Section title="Sichern & übertragen" intro="Die Preset-Datei enthält alle Einstellungen – zum Sichern oder für die nächste EmDash-Website. Ein Import ersetzt den Entwurf; gespeichert wird erst mit „Speichern“.">
 				<div className="dsa-actions">
 					<button type="button" className="dsa-btn" onClick={() => download(`design-system-${stamp}.json`, exportPresetJson(config, config.meta.name), "application/json")}>
-						JSON-Preset herunterladen
+						Preset herunterladen
 					</button>
+					<button type="button" className="dsa-btn" onClick={() => jsonRef.current?.click()}>
+						Preset laden …
+					</button>
+					<input ref={jsonRef} type="file" accept=".json,application/json" hidden onChange={(e) => onFile("json", e.target.files?.[0])} />
+				</div>
+			</Section>
+			<Section title="CoreFramework" intro="Austausch mit CoreFramework über .core-Dateien. Übernommen werden Farben und Skalen; Komponenten und eigene Stylesheets nicht – der Bericht zeigt die Details.">
+				<div className="dsa-actions">
 					<button
 						type="button"
 						className="dsa-btn"
@@ -437,62 +468,53 @@ function DataTab(props: {
 					>
 						.core herunterladen
 					</button>
-				</div>
-			</Section>
-			<Section title="Importieren" intro="Ein Import ersetzt den Entwurf. Gespeichert wird erst mit „Speichern“ – vorher in der Vorschau prüfen.">
-				<div className="dsa-actions">
-					<button type="button" className="dsa-btn" onClick={() => jsonRef.current?.click()}>
-						JSON-Preset laden …
-					</button>
 					<button type="button" className="dsa-btn" onClick={() => coreRef.current?.click()}>
 						.core-Datei laden …
 					</button>
-					<input ref={jsonRef} type="file" accept=".json,application/json" hidden onChange={(e) => onFile("json", e.target.files?.[0])} />
 					<input ref={coreRef} type="file" accept=".core,.json,text/plain" hidden onChange={(e) => onFile("core", e.target.files?.[0])} />
 				</div>
-				{report ? (
-					<div className={`dsa-msg dsa-msg--${report.kind} dsa-report`} style={{ marginTop: 12, marginBottom: 0 }}>
-						<strong>{report.title}</strong>
-						{report.lines?.length ? (
-							<ul>
-								{report.lines.map((l) => (
-									<li key={l}>{l}</li>
-								))}
-							</ul>
-						) : null}
-						{report.core ? (
-							<>
-								<ReportList title="Übernommen" items={report.core.applied} />
-								<ReportList title="Hinweise" items={report.core.notes} />
-								<ReportList title="Nicht übernommen" items={report.core.skipped} />
-							</>
-						) : null}
+			</Section>
+			<Section title="Zurücksetzen">
+				<div className="dsa-stack">
+					<div className="dsa-row" style={{ justifyContent: "space-between" }}>
+						<div>
+							<strong>Entwurf auf Vorlage setzen</strong>
+							<span className="dsa-help">Alle Felder zurück auf die Werte der Vorlage. Wirkt erst nach „Speichern“.</span>
+						</div>
+						<button
+							type="button"
+							className="dsa-btn"
+							onClick={() => (props.setDraft(structuredClone(props.defaults)), setReport({ title: "Entwurf auf die Vorlage gesetzt – noch nicht gespeichert.", kind: "ok" }))}
+						>
+							Auf Vorlage setzen
+						</button>
 					</div>
-				) : null}
-			</Section>
-			<Section title="Vorlagen-Standard">
-				<div className="dsa-actions">
-					<button
-						type="button"
-						className="dsa-btn"
-						onClick={() => (props.setDraft(structuredClone(props.defaults)), setReport({ title: "Entwurf auf Vorlagen-Standard gesetzt – noch nicht gespeichert.", kind: "ok" }))}
-					>
-						Entwurf auf Standard setzen
-					</button>
-					<button type="button" className="dsa-btn dsa-btn--danger" disabled={!props.savedExists || props.busy} onClick={props.onReset}>
-						Einstellungen löschen
-					</button>
+					<div className="dsa-row" style={{ justifyContent: "space-between" }}>
+						<div>
+							<strong>Einstellungen löschen</strong>
+							<span className="dsa-help">Entfernt alles Gespeicherte sofort – die Website sieht danach exakt aus wie die Vorlage. Hochgeladene Schriften bleiben.</span>
+						</div>
+						<button type="button" className="dsa-btn dsa-btn--danger" disabled={!props.savedExists || props.busy} onClick={props.onReset}>
+							Einstellungen löschen
+						</button>
+					</div>
 				</div>
-				<p className="dsa-help" style={{ marginTop: 8 }}>
-					„Einstellungen löschen“ entfernt die gespeicherte Konfiguration und das erzeugte CSS – die Website ist danach exakt im Auslieferungszustand.
-				</p>
 			</Section>
-			<Section title="Erweitert">
-				<div className="dsa-grid">
+		</>
+	);
+}
+
+function SettingsTab(props: { config: DesignSystemConfig; generated: GeneratedCss | null; update: Update }) {
+	const { config, update } = props;
+	const prefixOk = /^(?:[a-z][a-z0-9]{0,9}-)?$/.test(config.variablePrefix);
+	return (
+		<>
+			<Section title="CSS-Variablen">
+				<div className="dsa-grid dsa-grid--2">
 					<Field
-						label="Variablen-Präfix"
+						label="Präfix"
 						error={prefixOk ? undefined : "Kleinbuchstaben/Ziffern, mit Buchstabe beginnend, endet mit „-“ (z. B. ds-)"}
-						help="Leer = CoreFramework-Namen (--primary, --text-m). Mit Präfix z. B. --ds-primary."
+						help="Leer = Namen wie im CoreFramework (--primary, --text-m). Mit Präfix z. B. --ds-primary."
 					>
 						{(id) => (
 							<input
@@ -500,7 +522,7 @@ function DataTab(props: {
 								className="dsa-input dsa-mono"
 								value={config.variablePrefix}
 								maxLength={11}
-								placeholder="(kein Präfix)"
+								placeholder="kein Präfix"
 								onChange={(e) => {
 									const v = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "");
 									update((d) => (d.variablePrefix = v));
@@ -508,26 +530,23 @@ function DataTab(props: {
 							/>
 						)}
 					</Field>
-					<Field label="Name des Presets" help="Erscheint in Exporten.">
+					<Field label="Name des Presets" help="Erscheint in exportierten Dateien.">
 						{(id) => <input id={id} className="dsa-input" value={config.meta.name ?? ""} maxLength={80} onChange={(e) => update((d) => (d.meta.name = e.target.value || undefined))} />}
 					</Field>
-					<div className="dsa-field dsa-field--wide">
-						<Toggle
-							checked={config.output.utilityClasses}
-							onChange={(v) => update((d) => (d.output.utilityClasses = v))}
-							label="CoreFramework-Utility-Klassen ausgeben"
-							help="Klassen wie .bg-primary, .text-l, .padding-m für eigene Blöcke. Vergrößert das CSS – nur einschalten, wenn sie genutzt werden."
-						/>
-					</div>
 				</div>
 				{props.generated ? (
-					<>
-						<p className="dsa-help" style={{ margin: "12px 0 6px" }}>
-							{props.generated.variables.length} Variablen werden bereitgestellt (zum Kopieren markieren):
-						</p>
+					<More label={`Alle ${props.generated.variables.length} Variablen anzeigen`}>
 						<div className="dsa-vars">{props.generated.variables.join("\n")}</div>
-					</>
+					</More>
 				) : null}
+			</Section>
+			<Section title="Hilfsklassen">
+				<Toggle
+					checked={config.output.utilityClasses}
+					onChange={(on) => update((d) => (d.output.utilityClasses = on))}
+					label="CoreFramework-Hilfsklassen ausgeben"
+					help="Klassen wie .bg-primary, .text-l oder .padding-m für eigene Blöcke. Macht das CSS größer – nur einschalten, wenn sie genutzt werden."
+				/>
 			</Section>
 		</>
 	);

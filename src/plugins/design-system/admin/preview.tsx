@@ -8,7 +8,7 @@ import * as React from "react";
 import proseCss from "../../../styles/prose.css?raw";
 import tokensCss from "../../../styles/tokens.css?raw";
 import type { FontAssets } from "../engine/fonts";
-import { fontFaces } from "../engine/fonts";
+import { fontFaces, fontStack } from "../engine/fonts";
 import type { GeneratedCss } from "../engine/generate-css";
 import type { DesignSystemConfig, FontChoice } from "../engine/schema";
 
@@ -87,15 +87,9 @@ const TEMPLATE_FONTS: FontChoice[] = [
 
 const stop = (e: React.MouseEvent) => e.preventDefault();
 
-export function Preview(props: {
-	config: DesignSystemConfig;
-	generated: GeneratedCss | null;
-	fonts: FontAssets;
-	mode: "light" | "dark";
-	width: number | null;
-}) {
-	const { config, generated, fonts } = props;
-	const p = config.variablePrefix;
+/** Schriften und Vorschau-CSS – auf Seitenebene eingebunden, damit auch die Schriftproben im Editor wirken. */
+export function PreviewStyles(props: { config: DesignSystemConfig; generated: GeneratedCss | null; fonts: FontAssets }) {
+	const { config, fonts } = props;
 	const faces = React.useMemo(
 		() => fontFaces([...TEMPLATE_FONTS, config.typography.body, config.typography.heading], fonts),
 		[config.typography.body, config.typography.heading, fonts],
@@ -104,7 +98,27 @@ export function Preview(props: {
 		<>
 			<style>{PREVIEW_BASE_CSS}</style>
 			<style>{faces}</style>
-			{generated ? <style>{generated.css}</style> : null}
+			{props.generated ? <style>{props.generated.css}</style> : null}
+		</>
+	);
+}
+
+/** Schriftstapel für Proben im Editor (Vorlage = Inter). */
+export function sampleStack(choice: FontChoice, fonts: FontAssets): string {
+	return fontStack(choice, fonts) ?? fontStack(TEMPLATE_FONTS[0], fonts) ?? "system-ui, sans-serif";
+}
+
+export function Preview(props: {
+	config: DesignSystemConfig;
+	generated: GeneratedCss | null;
+	fonts: FontAssets;
+	mode: "light" | "dark";
+	width: number | null;
+}) {
+	const { config } = props;
+	const p = config.variablePrefix;
+	return (
+		<>
 			<div className="dsa-preview-frame" style={{ width: props.width ?? "100%" }}>
 				<div className="ds-preview" style={{ colorScheme: props.mode }} onClick={stop}>
 					<header className="pv-header frame">
@@ -206,30 +220,6 @@ export function Preview(props: {
 							))}
 						</div>
 					</section>
-					{generated ? (
-						<section className="section frame">
-							<h2 className="section-head__title">Schriftgrößen</h2>
-							<div className="pv-scale">
-								{[...generated.typeScale].reverse().map((s) => (
-									<div key={s.step}>
-										<code>--{p + s.name}</code>
-										<span style={{ fontSize: `var(--${p}${s.name})`, fontFamily: "var(--font-heading)", lineHeight: 1.15 }}>Gestaltung {s.step}</span>
-									</div>
-								))}
-							</div>
-							<h2 className="section-head__title" style={{ marginTop: "var(--spacing-10)" }}>
-								Abstände
-							</h2>
-							<div className="pv-space">
-								{generated.spaceScale.map((s) => (
-									<div key={s.step}>
-										<span style={{ minWidth: "5.5rem" }}>--{p + s.name}</span>
-										<i style={{ width: `var(--${p}${s.name})` }} />
-									</div>
-								))}
-							</div>
-						</section>
-					) : null}
 					<div className="pv-cookie">
 						<strong>Cookie-Hinweis</strong>
 						<p>Wir verwenden nur notwendige Cookies. Mehr dazu in der Datenschutzerklärung.</p>

@@ -55,7 +55,6 @@ const TEMPLATE_FONT_SIZES: Array<[string, string]> = [
 ];
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-const eqMode = (a: ModeValue, b: readonly [string, string]) => a.light === b[0] && a.dark === b[1];
 
 export function generateCss(config: DesignSystemConfig, opts: GenerateOptions): GeneratedCss {
 	const defaults = createDefaultConfig();
@@ -63,6 +62,12 @@ export function generateCss(config: DesignSystemConfig, opts: GenerateOptions): 
 	const p = config.variablePrefix;
 	const v = (name: string) => `--${p}${name}`;
 	const ref = (name: string) => `var(--${p}${name})`;
+	const cm = config.colorMode;
+	/** Farbwert für CSS: beide Modi per light-dark(), bei nur einem Schema der feste Wert. */
+	const cv = (m: ModeValue) => (cm === "both" ? lightDark(m) : m[cm]);
+	/** Weicht der Wert vom Vorlagen-Token ab? (bei nur einem Schema zählt nur dieses) */
+	const eqMode = (a: ModeValue, b: readonly [string, string]) =>
+		cm === "both" ? a.light === b[0] && a.dark === b[1] : a[cm] === b[cm === "light" ? 0 : 1];
 	const sel = (s: string) => (scope === ":root" ? s : s.split(",").map((x) => `${scope} ${x.trim()}`).join(","));
 
 	const vars: Array<[string, string]> = [];
@@ -78,12 +83,12 @@ export function generateCss(config: DesignSystemConfig, opts: GenerateOptions): 
 		const r = resolveColor(color);
 		resolved.set(color.id, r);
 		const s = color.slug;
-		own(s, lightDark(r.base));
-		for (const t of r.transparencies) own(`${s}-${t.variant}`, lightDark(t.value));
-		r.shades.forEach((m, i) => own(`${s}-d-${i + 1}`, lightDark(m)));
-		r.tints.forEach((m, i) => own(`${s}-l-${i + 1}`, lightDark(m)));
-		own(`${s}-hover`, lightDark(r.hover));
-		own(`on-${s}`, lightDark(r.on));
+		own(s, cv(r.base));
+		for (const t of r.transparencies) own(`${s}-${t.variant}`, cv(t.value));
+		r.shades.forEach((m, i) => own(`${s}-d-${i + 1}`, cv(m)));
+		r.tints.forEach((m, i) => own(`${s}-l-${i + 1}`, cv(m)));
+		own(`${s}-hover`, cv(r.hover));
+		own(`on-${s}`, cv(r.on));
 	}
 	const role = (r: CoreRole) => {
 		const id = config.roles[r];
@@ -118,7 +123,7 @@ export function generateCss(config: DesignSystemConfig, opts: GenerateOptions): 
 	const textChanged = !eqMode(text.base, T["--color-text"]);
 	const surfaceChanged = !eqMode(surface.base, T["--color-surface"]);
 	const borderChanged = !eqMode(border.base, T["--color-border"]);
-	const derive = (fn: (mode: "light" | "dark") => string): string => lightDark({ light: fn("light"), dark: fn("dark") });
+	const derive = (fn: (mode: "light" | "dark") => string): string => cv({ light: fn("light"), dark: fn("dark") });
 	if (textChanged || surfaceChanged) {
 		tpl.push(["--color-fill", derive((m) => mix(text.base[m], surface.base[m], 0.055))]);
 		tpl.push(["--color-fill-strong", derive((m) => mix(text.base[m], surface.base[m], 0.095))]);
@@ -126,6 +131,13 @@ export function generateCss(config: DesignSystemConfig, opts: GenerateOptions): 
 	if (borderChanged || surfaceChanged || textChanged) {
 		tpl.push(["--color-border-subtle", derive((m) => mix(border.base[m], surface.base[m], 0.55))]);
 		tpl.push(["--color-border-strong", derive((m) => mix(text.base[m], border.base[m], 0.09))]);
+	}
+
+	if (cm === "dark") {
+		// Nur dunkel: unveränderte Vorlagen-Tokens fest auf den Dunkelwert setzen. Sonst zeigten
+		// Browser ohne light-dark() (Fallback in tokens.css) die helle Variante.
+		const set = new Set(tpl.map(([k]) => k));
+		for (const [token, [, dark]] of Object.entries(T)) if (!set.has(token)) tpl.push([token, dark]);
 	}
 
 	// ── Schriften ─────────────────────────────────────────────────────────────
@@ -342,6 +354,14 @@ export function generateCss(config: DesignSystemConfig, opts: GenerateOptions): 
 	// ── Zusammensetzen ────────────────────────────────────────────────────────
 	const decl = (list: Array<[string, string]>) => list.map(([k, val]) => `${k}:${val}`).join(";");
 	let css = `@layer base,ds;${scope}{${decl(vars)}${tpl.length ? `;${decl(tpl)}` : ""}}`;
+	if (cm !== "both") {
+		// Nur ein Farbschema: color-scheme festnageln (auch gegen html.light/.dark aus dem
+		// Footer-Umschalter bzw. Cookie) und den Umschalter ausblenden.
+		css +=
+			scope === ":root"
+				? `:root,html:root.light,html:root.dark{color-scheme:${cm}}html .theme-switcher{display:none!important}`
+				: `${scope}{color-scheme:${cm}}`;
+	}
 	if (rules.length) css += `@layer ds{${rules.join("")}}`;
 	// Cookie-Banner (vanilla-cookieconsent): Die Vorlage setzt --cc-btn-border-radius
 	// unlayered auf #cc-main; „html #cc-main“ ist spezifischer. Farben folgen ohnehin den Tokens.
@@ -368,7 +388,7 @@ export function generateCss(config: DesignSystemConfig, opts: GenerateOptions): 
 	return {
 		css: assertSafeCss(css),
 		preloadUrl: scope === ":root" ? bodyPreloadUrl(ty.body, opts.fonts) : null,
-		contrast: contrastChecks(config, resolved),
+		contrast: contrastChecks(config, resolved).filter((c) => cm === "both" || c.mode === (cm === "light" ? "hell" : "dunkel")),
 		variables: vars.map(([k]) => k),
 		typeScale,
 		spaceScale,

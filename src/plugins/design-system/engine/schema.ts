@@ -79,6 +79,8 @@ const radiusPreset = z.union([z.enum(["none", "sm", "md", "lg"]), z.number().min
 export const configSchema = z.object({
 	schemaVersion: z.literal(SCHEMA_VERSION),
 	variablePrefix: z.string().regex(/^(?:[a-z][a-z0-9]{0,9}-)?$/, "Präfix wie „ds-“ (Kleinbuchstaben, endet mit -)"),
+	/** both = Hell + Dunkel (folgt System, Umschalter im Footer); light/dark = nur dieses Schema, Umschalter ausgeblendet */
+	colorMode: z.enum(["both", "light", "dark"]).default("both"),
 	colors: z.array(paletteColorSchema).min(1).max(60),
 	roles: z.object({
 		brand: id,
@@ -150,6 +152,7 @@ export type PaletteColor = z.infer<typeof paletteColorSchema>;
 export type FontChoice = z.infer<typeof fontChoiceSchema>;
 export type FluidScale = z.infer<typeof fluidScaleSchema>;
 export type DesignSystemConfig = z.infer<typeof configSchema>;
+export type ColorMode = DesignSystemConfig["colorMode"];
 
 export interface ValidationIssue {
 	path: string;
