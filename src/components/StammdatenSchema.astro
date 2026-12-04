@@ -1,0 +1,82 @@
+---
+/**
+ * Schema.org-Daten (JSON-LD) aus den Stammdaten.
+ * Nutzt dieselbe @id wie EmDash (`/#organization`), damit Google
+ * Website, Beiträge und Unternehmen als ein Ganzes erkennt.
+ */
+import { getStammdaten } from "../utils/stammdaten";
+
+const s = await getStammdaten();
+const origin = Astro.url.origin;
+
+const DAYS: Record<string, string[]> = {
+	Mo: ["Monday"], Di: ["Tuesday"], Mi: ["Wednesday"], Do: ["Thursday"],
+	Fr: ["Friday"], Sa: ["Saturday"], So: ["Sunday"],
+	"Mo-Fr": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+	"Mo-Sa": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+	"Sa-So": ["Saturday", "Sunday"],
+};
+const COUNTRY: Record<string, string> = { deutschland: "DE", österreich: "AT", schweiz: "CH" };
+
+const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : undefined);
+
+let json: string | null = null;
+if (s && str(s.firma)) {
+	const lat = parseFloat(String(s.geo_lat ?? "").replace(",", "."));
+	const lng = parseFloat(String(s.geo_lng ?? "").replace(",", "."));
+	const hours = Array.isArray(s.oeffnungszeiten) ? s.oeffnungszeiten : [];
+	const social = Array.isArray(s.social) ? s.social.map((x: any) => str(x?.url)).filter(Boolean) : [];
+	const logo = s.logo?.src ? new URL(s.logo.src, origin).href : undefined;
+	const land = str(s.land);
+
+	const data: Record<string, unknown> = {
+		"@context": "https://schema.org",
+		"@type": str(s.schema_typ) ?? "Organization",
+		"@id": `${origin}/#organization`,
+		name: str(s.markenname) ?? str(s.firma),
+		legalName: str(s.firma),
+		url: origin,
+		logo,
+		image: logo,
+		description: str(s.beschreibung),
+		email: str(s.email),
+		telephone: str(s.telefon),
+		vatID: str(s.ust_id),
+		address: str(s.strasse) || str(s.ort)
+			? {
+				"@type": "PostalAddress",
+				streetAddress: str(s.strasse),
+				postalCode: str(s.plz),
+				addressLocality: str(s.ort),
+				addressCountry: land ? (COUNTRY[land.toLowerCase()] ?? land) : undefined,
+			}
+			: undefined,
+		geo: Number.isFinite(lat) && Number.isFinite(lng)
+			? { "@type": "GeoCoordinates", latitude: lat, longitude: lng }
+			: undefined,
+		hasMap: str(s.maps_url),
+		openingHoursSpecification: hours.length
+			? hours
+				.filter((h: any) => DAYS[h?.tage] && str(h?.von) && str(h?.bis))
+				.map((h: any) => ({
+					"@type": "OpeningHoursSpecification",
+					dayOfWeek: DAYS[h.tage],
+					opens: h.von,
+					closes: h.bis,
+				}))
+			: undefined,
+		sameAs: social.length ? social : undefined,
+	};
+
+	const clean = (o: any): any =>
+		Object.fromEntries(
+			Object.entries(o)
+				.filter(([, v]) => v !== undefined && v !== "")
+				.map(([k, v]) => [k, v && typeof v === "object" && !Array.isArray(v) ? clean(v) : v]),
+		);
+
+	json = JSON.stringify(clean(data)).replace(/</g, "\\u003c");
+}
+---
+
+{json && <script type="application/ld+json" set:html={json} />}

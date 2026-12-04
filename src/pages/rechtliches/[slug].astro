@@ -1,0 +1,87 @@
+---
+import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
+import { PortableText } from "emdash/ui";
+import Base from "../../layouts/Base.astro";
+import { resolveBlogSiteIdentity } from "../../utils/site-identity";
+import { getStammdaten, stammdatenValues, applyStammdaten } from "../../utils/stammdaten";
+import "../../styles/prose.css";
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite("/404");
+
+const { entry, cacheHint } = await getEmDashEntry("rechtliches" as any, slug);
+if (!entry) return Astro.rewrite("/404");
+if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+
+const data = entry.data as any;
+const values = stammdatenValues(await getStammdaten());
+const content = applyStammdaten(data.content, values);
+
+const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
+const seo = getSeoMeta(entry as any, {
+	siteTitle,
+	siteUrl: Astro.url.origin,
+	path: Astro.url.pathname.replace(/\/$/, ""),
+});
+
+const stand = data.stand ? new Date(data.stand) : null;
+const standText = stand && !isNaN(stand.getTime())
+	? stand.toLocaleDateString("de-DE", { day: "2-digit", month: "long", year: "numeric" })
+	: null;
+---
+
+<Base
+	title={seo.title}
+	pageTitle={seo.ogTitle}
+	description={seo.description}
+	canonical={seo.canonical}
+	robots={seo.robots}
+	content={{ collection: "rechtliches", id: data.id, slug }}
+>
+	<article class="band legal">
+		<div class="frame legal__layout">
+			<header class="legal__header">
+				<p class="eyebrow">Rechtliches</p>
+				<h1 class="legal__title" {...(entry as any).edit.title}>{data.title}</h1>
+				{standText && <p class="legal__stand">Stand: {standText}</p>}
+			</header>
+			<div class="prose legal__body" {...(entry as any).edit.content}>
+				<PortableText value={content} />
+			</div>
+		</div>
+	</article>
+</Base>
+
+<style>
+	.legal {
+		padding-block: clamp(3rem, 2rem + 4vw, 5.5rem) clamp(4rem, 3rem + 4vw, 7rem);
+	}
+	.legal__layout {
+		display: grid;
+		gap: var(--spacing-8);
+	}
+	.legal__title {
+		margin-top: var(--spacing-3);
+		font-size: var(--font-size-display);
+		line-height: 1.05;
+	}
+	.legal__stand {
+		margin-top: var(--spacing-3);
+		color: var(--color-muted);
+		font-size: var(--font-size-sm);
+	}
+	.legal__body :global(p) {
+		white-space: pre-line;
+	}
+	@media (min-width: 960px) {
+		.legal__layout {
+			grid-template-columns: minmax(14rem, 1fr) minmax(0, var(--content-width));
+			column-gap: clamp(2rem, 1rem + 4vw, 6rem);
+		}
+		.legal__header {
+			position: sticky;
+			top: calc(var(--nav-height) + var(--spacing-8));
+			align-self: start;
+		}
+	}
+</style>

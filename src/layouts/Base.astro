@@ -14,6 +14,7 @@ import { resolveBlogSiteIdentity } from "../utils/site-identity";
 import "../styles/tokens.css";
 import "../styles/theme.css";
 import CookieConsent from "../components/CookieConsent.astro";
+import StammdatenSchema from "../components/StammdatenSchema.astro";
 
 interface Props {
 	title: string;
@@ -118,6 +119,7 @@ const year = new Date().getFullYear();
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
 		<CookieConsent />
+		<StammdatenSchema />
 		<link
 			rel="alternate"
 			type="application/rss+xml"
@@ -343,6 +345,10 @@ const year = new Date().getFullYear();
 					<p class="site-footer__meta">
 						{`© ${year} ${siteTitle}.`} Powered by{" "}
 						<a href="https://emdashcms.com">EmDash</a>
+						{" · "}
+						<a href="/rechtliches/impressum">Impressum</a>
+						{" · "}
+						<a href="/rechtliches/datenschutz">Datenschutz</a>
 						{" · "}
 						<button type="button" class="cookie-settings-link" data-cc="show-preferencesModal">
 							Cookie-Einstellungen
