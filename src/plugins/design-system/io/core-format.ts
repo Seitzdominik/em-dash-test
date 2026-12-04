@@ -149,7 +149,7 @@ function toCoreGroup(scale: FluidScale, base: typeof CF_DEFAULT_TYPOGRAPHY_GROUP
  * Vollständiges CF-Preset. root_font_size ist 16 (EmDash-Vorlage), nicht CFs 10 –
  * CF rechnet damit dieselben rem-Werte wie diese Website.
  */
-export function exportCorePreset(config: DesignSystemConfig, name = "EmDash Design-System"): { preset: CorePreset; report: string[] } {
+export function exportCorePreset(config: DesignSystemConfig, name = "EmDash Design System"): { preset: CorePreset; report: string[] } {
 	const ids = new Set<string>();
 	const prefixId = (id: string) => {
 		let out = /^[0-9A-Z]{26}$/.test(id) ? id : ulid();
@@ -202,11 +202,11 @@ export function exportCorePreset(config: DesignSystemConfig, name = "EmDash Desi
 		},
 	};
 	const report = [
-		"Exportiert: Farben (mit Hell-/Dunkelwerten, Shades, Tints, Transparenzen), Schriftgrößen-Skala, Abstands-Skala, Variablen-Präfix.",
-		"Nur im JSON-Preset enthalten: Rollen, Schriften, Abstands-Paare, Überschriften-Zuordnung, Buttons, Links, Rundungen.",
+		"Exported: colors (with light/dark values, shades, tints, transparencies), font size scale, spacing scale, variable prefix.",
+		"Only included in the JSON preset: roles, fonts, spacing pairs, heading mapping, buttons, links, corner radii.",
 	];
 	if (config.typography.scale.minViewport !== config.spacing.scale.minViewport || config.typography.scale.maxViewport !== config.spacing.scale.maxViewport) {
-		report.push("Hinweis: Schrift- und Abstands-Skala nutzen unterschiedliche Viewports; CF kennt nur einen globalen Bereich (es gilt der der Schrift-Skala, pro Gruppe sind die Werte zusätzlich hinterlegt).");
+		report.push("Note: the font size and spacing scales use different viewports. CF only has one global range (the font size scale's range is used; each group also stores its own values).");
 	}
 	return { preset, report };
 }
@@ -236,7 +236,7 @@ export function toSlug(name: string): string {
 		.replace(/-+/g, "-")
 		.replace(/^-|-$/g, "");
 	if (!/^[a-z]/.test(s)) s = `c-${s}`;
-	return s.slice(0, 40).replace(/-$/, "") || "farbe";
+	return s.slice(0, 40).replace(/-$/, "") || "color";
 }
 
 function groupFromName(name: string): PaletteColor["group"] {
@@ -257,13 +257,13 @@ const ROLE_CANDIDATES: Record<CoreRole, string[]> = {
 };
 
 const ROLE_LABELS: Record<CoreRole, string> = {
-	brand: "Primär/Marke",
+	brand: "Primary/brand",
 	text: "Text",
-	textSecondary: "Text sekundär",
-	muted: "Text gedämpft",
-	background: "Hintergrund",
-	surface: "Fläche",
-	border: "Rahmen",
+	textSecondary: "Secondary text",
+	muted: "Muted text",
+	background: "Background",
+	surface: "Surface",
+	border: "Border",
 };
 
 function lockedList(list: Array<{ value: string }> | undefined, count: number): string[] | undefined {
@@ -291,13 +291,13 @@ function scaleFromGroup(
 	const stepsBelow = clamp(base, 0, 6);
 	const stepsAbove = clamp(steps.length - 1 - base, 0, 8);
 	if (stepsBelow !== base || stepsAbove !== steps.length - 1 - base) {
-		report.skipped.push(`${label}: mehr Stufen als unterstützt (max. 6 kleiner, 8 größer) – gekürzt.`);
+		report.skipped.push(`${label}: more steps than supported (max. 6 smaller, 8 larger), truncated.`);
 	}
 	const ours = stepNames(stepsBelow, stepsAbove);
 	if (ours.join(",") !== steps.slice(base - stepsBelow, base + stepsAbove + 1).join(",")) {
-		report.notes.push(`${label}: Stufen heißen hier ${ours.join(", ")} (in der .core-Datei: ${steps.join(", ")}).`);
+		report.notes.push(`${label}: steps are named ${ours.join(", ")} here (in the .core file: ${steps.join(", ")}).`);
 	}
-	if (group.mode === "fluid_manual") report.skipped.push(`${label}: manuelle Größen (fluid_manual) – es wird die berechnete Skala verwendet.`);
+	if (group.mode === "fluid_manual") report.skipped.push(`${label}: manual sizes (fluid_manual) are not supported, the calculated scale is used.`);
 	const scale: FluidScale = {
 		minViewport: clamp(Math.round(numberOf(group.min.screenWidth, prefs.min ?? current.minViewport)), 240, 1200),
 		maxViewport: clamp(Math.round(numberOf(group.max.screenWidth, prefs.max ?? current.maxViewport)), 600, 2560),
@@ -311,7 +311,7 @@ function scaleFromGroup(
 	};
 	if (scale.maxViewport <= scale.minViewport) scale.maxViewport = Math.max(600, scale.minViewport + 100);
 	report.applied.push(
-		`${label}: ${scale.minBase}→${scale.maxBase} px, Verhältnis ${scale.minRatio}→${scale.maxRatio}, ${scale.minViewport}–${scale.maxViewport} px, ${ours.length} Stufen.`,
+		`${label}: ${scale.minBase}→${scale.maxBase} px, ratio ${scale.minRatio}→${scale.maxRatio}, ${scale.minViewport}–${scale.maxViewport} px, ${ours.length} steps.`,
 	);
 	return scale;
 }
@@ -333,9 +333,9 @@ function firstGroup(module: unknown): { group: CoreFluidGroup | null; extra: num
  */
 export function importCoreFile(text: string, current: DesignSystemConfig, catalog: CatalogFont[] = []): CoreImportResult {
 	const raw = decodeCoreFile(text);
-	if (!raw) return { ok: false, error: "Die Datei konnte nicht gelesen werden (keine gültige .core-Datei)." };
+	if (!raw) return { ok: false, error: "The file could not be read (not a valid .core file)." };
 	const parsed = corePresetSchema.safeParse(raw);
-	if (!parsed.success) return { ok: false, error: "Die .core-Datei hat ein unbekanntes Format." };
+	if (!parsed.success) return { ok: false, error: "The .core file has an unknown format." };
 	const preset = parsed.data;
 	const report: CoreReport = { applied: [], notes: [], skipped: [] };
 	const config: DesignSystemConfig = structuredClone(current);
@@ -350,13 +350,13 @@ export function importCoreFile(text: string, current: DesignSystemConfig, catalo
 		let skippedColors = 0;
 		for (const group of cs.groups) {
 			if (group.isDisabled) {
-				report.skipped.push(`Farbgruppe „${group.name}“ ist in CF deaktiviert – nicht übernommen.`);
+				report.skipped.push(`Color group "${group.name}" is disabled in CF, not imported.`);
 				continue;
 			}
 			for (const item of group.colors) {
 				const light = toHex(item.value);
 				if (!light) {
-					report.skipped.push(`Farbe „${item.name}“: Wert „${item.value.slice(0, 40)}“ ist keine feste Farbe (z. B. var()) – nicht übernommen.`);
+					report.skipped.push(`Color "${item.name}": value "${item.value.slice(0, 40)}" is not a fixed color (e.g. var()), not imported.`);
 					continue;
 				}
 				if (colors.length >= 60) {
@@ -394,11 +394,11 @@ export function importCoreFile(text: string, current: DesignSystemConfig, catalo
 				});
 			}
 		}
-		if (skippedColors) report.skipped.push(`${skippedColors} weitere Farben übersprungen (maximal 60).`);
+		if (skippedColors) report.skipped.push(`${skippedColors} more colors skipped (max. 60).`);
 		if (colors.length) {
 			const noDark = colors.filter((c) => c.dark === c.light).length;
-			report.applied.push(`${colors.length} Farben übernommen (Shades/Tints exakt wie in CF berechnet).`);
-			if (noDark) report.notes.push(`${noDark} Farben ohne Dunkelwert in der .core-Datei: gleicher Wert in beiden Modi (unter „Farben“ auf „automatisch“ umstellbar).`);
+			report.applied.push(`${colors.length} colors imported (shades/tints calculated exactly as in CF).`);
+			if (noDark) report.notes.push(`${noDark} colors have no dark value in the .core file: same value in both modes (can be switched to "automatic" under "Colors").`);
 
 			// Rollen zuordnen
 			const bySlug = new Map(colors.map((c) => [c.slug, c]));
@@ -407,7 +407,7 @@ export function importCoreFile(text: string, current: DesignSystemConfig, catalo
 				const hit = ROLE_CANDIDATES[role].map((s) => bySlug.get(s)).find(Boolean);
 				if (hit) {
 					config.roles[role] = hit.id;
-					report.applied.push(`Rolle ${ROLE_LABELS[role]} → „${hit.label}“.`);
+					report.applied.push(`Role ${ROLE_LABELS[role]} → "${hit.label}".`);
 					continue;
 				}
 				const target = config.roles[role];
@@ -416,9 +416,9 @@ export function importCoreFile(text: string, current: DesignSystemConfig, catalo
 				if (!keep) continue;
 				if (colors.some((c) => c.id === keep.id)) continue;
 				let slug = keep.slug;
-				for (let n = 1; colors.some((c) => c.slug === slug); n++) slug = `${keep.slug.slice(0, 30)}-vorlage${n > 1 ? n : ""}`;
+				for (let n = 1; colors.some((c) => c.slug === slug); n++) slug = `${keep.slug.slice(0, 30)}-template${n > 1 ? n : ""}`;
 				colors.push({ ...keep, slug });
-				report.notes.push(`Rolle ${ROLE_LABELS[role]}: keine passende Farbe in der .core-Datei – bisherige Farbe „${keep.label}“ behalten.`);
+				report.notes.push(`Role ${ROLE_LABELS[role]}: no matching color in the .core file, kept previous color "${keep.label}".`);
 			}
 			config.colors = colors.slice(0, 60);
 			const ok = new Set(config.colors.map((c) => c.id));
@@ -427,14 +427,14 @@ export function importCoreFile(text: string, current: DesignSystemConfig, catalo
 			}
 		}
 	} else {
-		report.notes.push("Keine Farben in der .core-Datei – Farben unverändert.");
+		report.notes.push("No colors in the .core file, colors unchanged.");
 	}
 
 	// --- Skalen ---------------------------------------------------------------
 	const prefs = { min: preset.preferences?.min_screen_width, max: preset.preferences?.max_screen_width };
 	const typo = firstGroup(modules.FLUID_TYPOGRAPHY);
 	if (typo.group) {
-		config.typography.scale = scaleFromGroup(typo.group, "fontSize", config.typography.scale, prefs, "Schriftgrößen", report);
+		config.typography.scale = scaleFromGroup(typo.group, "fontSize", config.typography.scale, prefs, "Font sizes", report);
 		const names = new Set(stepNames(config.typography.scale.stepsBelow, config.typography.scale.stepsAbove));
 		const fallback = [...names];
 		for (const h of ["h1", "h2", "h3", "h4", "h5", "h6"] as const) {
@@ -444,17 +444,17 @@ export function importCoreFile(text: string, current: DesignSystemConfig, catalo
 			}
 		}
 	}
-	if (typo.extra) report.skipped.push(`${typo.extra} weitere Schriftgrößen-Gruppe(n) – nur die erste wird übernommen.`);
+	if (typo.extra) report.skipped.push(`${typo.extra} more font size group(s), only the first one is imported.`);
 	const space = firstGroup(modules.FLUID_SPACING);
 	if (space.group) {
-		config.spacing.scale = scaleFromGroup(space.group, "size", config.spacing.scale, prefs, "Abstände", report);
+		config.spacing.scale = scaleFromGroup(space.group, "size", config.spacing.scale, prefs, "Spacing", report);
 		const names = new Set(stepNames(config.spacing.scale.stepsBelow, config.spacing.scale.stepsAbove));
 		config.spacing.pairs = config.spacing.pairs.filter(([a, b]) => names.has(a) && names.has(b));
 		if (!names.has(config.spacing.pagePadding)) config.spacing.pagePadding = "m";
 		const [a, b] = config.spacing.sectionSpace.split("-");
 		if (!names.has(a) || (b && !names.has(b))) config.spacing.sectionSpace = names.has("xl") ? "xl" : "m";
 	}
-	if (space.extra) report.skipped.push(`${space.extra} weitere Abstands-Gruppe(n) – nur die erste wird übernommen.`);
+	if (space.extra) report.skipped.push(`${space.extra} more spacing group(s), only the first one is imported.`);
 
 	// --- Präfix ---------------------------------------------------------------
 	if (typeof preset.variablePrefix === "string" && preset.variablePrefix) {
@@ -462,12 +462,12 @@ export function importCoreFile(text: string, current: DesignSystemConfig, catalo
 		const normalized = p.endsWith("-") ? p : `${p}-`;
 		if (/^[a-z][a-z0-9]{0,9}-$/.test(normalized)) {
 			config.variablePrefix = normalized;
-			report.applied.push(`Variablen-Präfix „${normalized}“.`);
-		} else report.skipped.push(`Variablen-Präfix „${preset.variablePrefix}“ ist hier nicht erlaubt – ohne Präfix übernommen.`);
+			report.applied.push(`Variable prefix "${normalized}".`);
+		} else report.skipped.push(`Variable prefix "${preset.variablePrefix}" is not allowed here, imported without prefix.`);
 	}
 	const rootSize = preset.preferences?.root_font_size;
 	if (rootSize && rootSize !== 16) {
-		report.notes.push(`CF rechnete mit root_font_size ${rootSize}; hier gilt 16 px – die px-Größen bleiben gleich, die rem-Werte werden neu berechnet.`);
+		report.notes.push(`CF used root_font_size ${rootSize}; 16 px applies here. The px sizes stay the same, the rem values are recalculated.`);
 	}
 
 	// --- Schriften (nur Hinweise) ----------------------------------------------
@@ -476,21 +476,21 @@ export function importCoreFile(text: string, current: DesignSystemConfig, catalo
 		if (font.enable === false) continue;
 		const fam = font.family.replace(/["']/g, "").trim();
 		const match = catalog.find((c) => [c.label, c.family, c.family.replace(/ Variable$/, "")].some((n) => n.toLowerCase() === fam.toLowerCase()));
-		if (match) report.notes.push(`Schrift „${fam}“ ist im Katalog verfügbar – unter „Schriften“ auswählen.`);
-		else report.skipped.push(`Schrift „${fam}“ ist nicht im Katalog – bitte als WOFF2 unter „Schriften“ hochladen.`);
+		if (match) report.notes.push(`Font "${fam}" is available in the catalog. Select it under "Fonts".`);
+		else report.skipped.push(`Font "${fam}" is not in the catalog. Please upload it as WOFF2 under "Fonts".`);
 	}
 
 	// --- Nicht abbildbar ------------------------------------------------------
 	const sheet = preset.styleSheetData ?? {};
 	const sheetGroups = Object.values(sheet).reduce<number>((n, v) => n + (Array.isArray(v) ? v.length : 0), 0);
-	if (sheetGroups) report.skipped.push(`${sheetGroups} Stylesheet-Gruppen (styleSheetData: Utilities, Layouts, Headings …) – freies CSS wird aus Sicherheitsgründen nicht übernommen.`);
+	if (sheetGroups) report.skipped.push(`${sheetGroups} stylesheet groups (styleSheetData: utilities, layouts, headings …). Custom CSS is not imported for security reasons.`);
 	const comps = (modules.COMPONENTS as { components?: unknown[] } | undefined)?.components;
-	if (Array.isArray(comps) && comps.length) report.skipped.push(`${comps.length} Komponenten (COMPONENTS) – Buttons/Links bitte in den Tabs einstellen.`);
-	if (modules.STYLESHEETS) report.skipped.push("Eigene Stylesheets (STYLESHEETS) – nicht übernommen.");
-	if (preset.breakpoints?.length) report.skipped.push("Breakpoints – die Vorlage hat eigene Breakpoints.");
-	if (preset.classPrefix) report.skipped.push(`Klassen-Präfix „${preset.classPrefix}“ – Utility-Klassen haben hier kein Präfix.`);
+	if (Array.isArray(comps) && comps.length) report.skipped.push(`${comps.length} components (COMPONENTS). Please set up buttons/links in the tabs.`);
+	if (modules.STYLESHEETS) report.skipped.push("Custom stylesheets (STYLESHEETS), not imported.");
+	if (preset.breakpoints?.length) report.skipped.push("Breakpoints, not imported: the template has its own breakpoints.");
+	if (preset.classPrefix) report.skipped.push(`Class prefix "${preset.classPrefix}", not imported: utility classes have no prefix here.`);
 
 	const result = validateConfig(config);
-	if (!result.ok) return { ok: false, error: "Nach dem Import ist die Konfiguration ungültig.", issues: result.issues };
+	if (!result.ok) return { ok: false, error: "The configuration is invalid after the import.", issues: result.issues };
 	return { ok: true, config: result.config, report };
 }

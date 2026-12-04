@@ -1,7 +1,7 @@
 {
 	"format": "emdash-design-system",
 	"version": 1,
-	"name": "EmDash-Vorlage (Standard)",
+	"name": "EmDash template (default)",
 	"exportedAt": "2026-12-04T00:00:00.000Z",
 	"config": {
 		"schemaVersion": 1,
@@ -10,7 +10,7 @@
 		"colors": [
 			{
 				"id": "primary",
-				"label": "Primär",
+				"label": "Primary",
 				"slug": "primary",
 				"group": "brand",
 				"light": "#171717",
@@ -18,11 +18,11 @@
 				"shades": 4,
 				"tints": 4,
 				"transparencies": true,
-				"description": "Buttons, Links, Fokus (Vorlage: --color-brand)"
+				"description": "Buttons, links, focus (template: --color-brand)"
 			},
 			{
 				"id": "secondary",
-				"label": "Sekundär",
+				"label": "Secondary",
 				"slug": "secondary",
 				"group": "brand",
 				"light": "#0f766e",
@@ -33,7 +33,7 @@
 			},
 			{
 				"id": "tertiary",
-				"label": "Tertiär",
+				"label": "Tertiary",
 				"slug": "tertiary",
 				"group": "brand",
 				"light": "#6d28d9",
@@ -55,7 +55,7 @@
 			},
 			{
 				"id": "text-secondary",
-				"label": "Text sekundär",
+				"label": "Secondary text",
 				"slug": "text-secondary",
 				"group": "neutral",
 				"light": "#525252",
@@ -66,7 +66,7 @@
 			},
 			{
 				"id": "background",
-				"label": "Hintergrund",
+				"label": "Background",
 				"slug": "background",
 				"group": "neutral",
 				"light": "#fafafa",
@@ -74,11 +74,11 @@
 				"shades": 0,
 				"tints": 0,
 				"transparencies": false,
-				"description": "Seiten-Hintergrund"
+				"description": "Page background"
 			},
 			{
 				"id": "surface",
-				"label": "Fläche",
+				"label": "Surface",
 				"slug": "surface",
 				"group": "neutral",
 				"light": "#ffffff",
@@ -86,11 +86,11 @@
 				"shades": 0,
 				"tints": 0,
 				"transparencies": false,
-				"description": "Cards, Eingabefelder, Menüs"
+				"description": "Cards, inputs, menus"
 			},
 			{
 				"id": "border",
-				"label": "Rahmen",
+				"label": "Border",
 				"slug": "border",
 				"group": "neutral",
 				"light": "#e5e5e5",
@@ -101,7 +101,7 @@
 			},
 			{
 				"id": "success",
-				"label": "Erfolg",
+				"label": "Success",
 				"slug": "success",
 				"group": "status",
 				"light": "#15803d",
@@ -112,7 +112,7 @@
 			},
 			{
 				"id": "warning",
-				"label": "Warnung",
+				"label": "Warning",
 				"slug": "warning",
 				"group": "status",
 				"light": "#b45309",
@@ -123,7 +123,7 @@
 			},
 			{
 				"id": "error",
-				"label": "Fehler",
+				"label": "Error",
 				"slug": "error",
 				"group": "status",
 				"light": "#b91c1c",

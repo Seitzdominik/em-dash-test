@@ -388,7 +388,7 @@ export function generateCss(config: DesignSystemConfig, opts: GenerateOptions): 
 	return {
 		css: assertSafeCss(css),
 		preloadUrl: scope === ":root" ? bodyPreloadUrl(ty.body, opts.fonts) : null,
-		contrast: contrastChecks(config, resolved).filter((c) => cm === "both" || c.mode === (cm === "light" ? "hell" : "dunkel")),
+		contrast: contrastChecks(config, resolved).filter((c) => cm === "both" || c.mode === cm),
 		variables: vars.map(([k]) => k),
 		typeScale,
 		spaceScale,
@@ -409,20 +409,20 @@ export function contrastChecks(config: DesignSystemConfig, resolved: Map<string,
 	if (!bg || !surface || !text || !textSecondary || !brand) return out;
 
 	for (const [mode, key] of [
-		["hell", "light"],
-		["dunkel", "dark"],
+		["light", "light"],
+		["dark", "dark"],
 	] as const) {
-		out.push(check("Text auf Hintergrund", mode, text.base[key], bg.base[key], 4.5));
-		out.push(check("Text auf Fläche", mode, text.base[key], surface.base[key], 4.5));
-		out.push(check("Text sekundär auf Hintergrund", mode, textSecondary.base[key], bg.base[key], 4.5));
-		if (muted) out.push(check("Text gedämpft auf Hintergrund", mode, muted.base[key], bg.base[key], 4.5));
-		if (link) out.push(check("Link auf Hintergrund", mode, link.base[key], bg.base[key], 4.5));
-		out.push(check("Button-Text auf Primär-Button", mode, brand.on[key], brand.base[key], 4.5));
-		out.push(check("Primärfarbe als UI-Element auf Hintergrund", mode, brand.base[key], bg.base[key], 3));
+		out.push(check("Text on background", mode, text.base[key], bg.base[key], 4.5));
+		out.push(check("Text on surface", mode, text.base[key], surface.base[key], 4.5));
+		out.push(check("Secondary text on background", mode, textSecondary.base[key], bg.base[key], 4.5));
+		if (muted) out.push(check("Muted text on background", mode, muted.base[key], bg.base[key], 4.5));
+		if (link) out.push(check("Link on background", mode, link.base[key], bg.base[key], 4.5));
+		out.push(check("Button text on primary button", mode, brand.on[key], brand.base[key], 4.5));
+		out.push(check("Primary color as UI element on background", mode, brand.base[key], bg.base[key], 3));
 		for (const c of config.colors) {
 			if (c.id === brand.color.id || (c.group !== "brand" && c.group !== "status")) continue;
 			const r = resolved.get(c.id)!;
-			out.push(check(`Text auf „${c.label}“ (--on-${c.slug})`, mode, r.on[key], r.base[key], 4.5));
+			out.push(check(`Text on "${c.label}" (--on-${c.slug})`, mode, r.on[key], r.base[key], 4.5));
 		}
 	}
 	return out;

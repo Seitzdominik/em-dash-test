@@ -40,15 +40,15 @@ const ICONS: Record<string, string> = {
 };
 
 const TABS = [
-	{ id: "farben", label: "Farben", intro: "Palette, Farbschema und wo welche Farbe eingesetzt wird." },
-	{ id: "schriften", label: "Schriften", intro: "Schriftarten für Überschriften und Fließtext – alles selbst gehostet." },
-	{ id: "groessen", label: "Schriftgrößen", intro: "Fließende Schriftgrößen von Handy bis Desktop." },
-	{ id: "abstaende", label: "Abstände", intro: "Fließende Abstände und das Seitenlayout." },
-	{ id: "buttons", label: "Buttons & Formulare", intro: "Form und Verhalten der Buttons, Gestaltung der Formulare." },
-	{ id: "links", label: "Links", intro: "Wie Links im Text aussehen." },
-	{ id: "rundungen", label: "Bilder & Karten", intro: "Ecken von Bildern und Karten." },
-	{ id: "daten", label: "Import / Export", intro: "Einstellungen sichern, übertragen oder zurücksetzen.", bottom: true },
-	{ id: "einstellungen", label: "Einstellungen", intro: "Technische Optionen für Entwickler.", bottom: true },
+	{ id: "farben", label: "Colors", intro: "Palette, color scheme and where each color is used." },
+	{ id: "schriften", label: "Fonts", intro: "Fonts for headings and body text – all self-hosted." },
+	{ id: "groessen", label: "Font sizes", intro: "Fluid font sizes from mobile to desktop." },
+	{ id: "abstaende", label: "Spacing", intro: "Fluid spacing and the page layout." },
+	{ id: "buttons", label: "Buttons & forms", intro: "How buttons look and behave, and how forms are styled." },
+	{ id: "links", label: "Links", intro: "How links look in your text." },
+	{ id: "rundungen", label: "Images & cards", intro: "Corners of images and cards." },
+	{ id: "daten", label: "Import / Export", intro: "Back up, transfer or reset your settings.", bottom: true },
+	{ id: "einstellungen", label: "Settings", intro: "Technical options for developers.", bottom: true },
 ] as const;
 type TabId = (typeof TABS)[number]["id"];
 
@@ -69,8 +69,8 @@ function describeIssue(issue: ValidationIssue, config: DesignSystemConfig): stri
 	const m = /^colors\.(\d+)\.(\w+)/.exec(issue.path);
 	if (m) {
 		const c = config.colors[Number(m[1])];
-		const field = { slug: "Technischer Name", label: "Name", light: "Hell", dark: "Dunkel" }[m[2]] ?? m[2];
-		return `Farbe „${c?.label ?? m[1]}“ – ${field}: ${issue.message}`;
+		const field = { slug: "Variable name", label: "Name", light: "Light", dark: "Dark" }[m[2]] ?? m[2];
+		return `Color “${c?.label ?? m[1]}” – ${field}: ${issue.message}`;
 	}
 	const tab = TABS.find((t) => t.id === tabOfIssue(issue.path))?.label ?? "";
 	return `${tab}: ${issue.message}`;
@@ -111,7 +111,7 @@ function DesignSystemPage() {
 	const reload = React.useCallback(async () => {
 		setLoad({ status: "loading" });
 		try {
-			const data = await parseApiResponse<LoadResponse>(await apiFetch(`${API}/config/get`), "Einstellungen konnten nicht geladen werden");
+			const data = await parseApiResponse<LoadResponse>(await apiFetch(`${API}/config/get`), "Could not load settings");
 			setDraft(data.config);
 			setSaved({ config: data.config, revision: data.revision, exists: data.saved });
 			setDefaults(data.defaults);
@@ -162,19 +162,19 @@ function DesignSystemPage() {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ config: draft, revision: saved.revision }),
 			});
-			const data = await parseApiResponse<SaveResponse>(res, "Speichern fehlgeschlagen");
+			const data = await parseApiResponse<SaveResponse>(res, "Saving failed");
 			if (data.ok) {
 				setSaved({ config: data.config, revision: data.revision, exists: true });
 				setDraft(data.config);
 				const weak = generated?.contrast.filter((c) => !c.ok).length ?? 0;
 				setMessage({
 					kind: weak ? "warn" : "ok",
-					text: weak ? `Gespeichert – die Website ist aktualisiert. Hinweis: ${weak} Kontrast-Prüfung(en) nicht bestanden.` : "Gespeichert – die Website ist aktualisiert.",
+					text: weak ? `Saved – your website is updated. Note: ${weak} contrast check${weak === 1 ? "" : "s"} failed.` : "Saved – your website is updated.",
 				});
 			} else if (data.error === "CONFLICT") {
-				setMessage({ kind: "error", text: "Die Einstellungen wurden inzwischen an anderer Stelle gespeichert. Bitte Seite neu laden (deine Änderungen vorher exportieren, falls nötig)." });
+				setMessage({ kind: "error", text: "The settings were saved somewhere else in the meantime. Please reload the page (export your changes first if needed)." });
 			} else {
-				setMessage({ kind: "error", text: "Nicht gespeichert – bitte Eingaben prüfen:", list: (data.issues ?? []).map((i) => describeIssue(i, draft)) });
+				setMessage({ kind: "error", text: "Not saved – please check your entries:", list: (data.issues ?? []).map((i) => describeIssue(i, draft)) });
 			}
 		} catch (err) {
 			setMessage({ kind: "error", text: err instanceof Error ? err.message : String(err) });
@@ -186,7 +186,7 @@ function DesignSystemPage() {
 		const q = new URLSearchParams({ filename: file.name, family: meta.family, weight: meta.weight, style: meta.style, contentType: file.type });
 		try {
 			const res = await apiFetch(`${API}/fonts/upload?${q}`, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file });
-			const data = await parseApiResponse<{ ok: true; uploads: UploadedFont[] } | { ok: false; error: string }>(res, "Upload fehlgeschlagen");
+			const data = await parseApiResponse<{ ok: true; uploads: UploadedFont[] } | { ok: false; error: string }>(res, "Upload failed");
 			if (!data.ok) return data.error;
 			setFonts((f) => ({ ...f, uploads: data.uploads }));
 			return null;
@@ -199,11 +199,11 @@ function DesignSystemPage() {
 		if (draft) {
 			const lastOfFamily = fonts.uploads.filter((u) => u.family === font.family).length === 1;
 			const inUse = (["heading", "body"] as const).some((r) => draft.typography[r].source === "upload" && draft.typography[r].family === font.family);
-			if (lastOfFamily && inUse) return `„${font.family}“ ist im Entwurf noch ausgewählt. Bitte zuerst eine andere Schrift wählen.`;
+			if (lastOfFamily && inUse) return `“${font.family}” is still selected in your draft. Please choose a different font first.`;
 		}
 		try {
 			const res = await apiFetch(`${API}/fonts/delete`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: font.id }) });
-			const data = await parseApiResponse<{ ok: true; uploads: UploadedFont[] } | { ok: false; error: string }>(res, "Löschen fehlgeschlagen");
+			const data = await parseApiResponse<{ ok: true; uploads: UploadedFont[] } | { ok: false; error: string }>(res, "Delete failed");
 			if (!data.ok) return data.error;
 			setFonts((f) => ({ ...f, uploads: data.uploads }));
 			return null;
@@ -213,12 +213,12 @@ function DesignSystemPage() {
 	};
 
 	const resetServer = async () => {
-		if (!window.confirm("Alle Design-System-Einstellungen löschen? Die Website sieht danach wieder exakt aus wie die Vorlage. Hochgeladene Schriften bleiben erhalten.")) return;
+		if (!window.confirm("Delete all Design System settings? Your website will look exactly like the template again. Uploaded fonts are kept.")) return;
 		setBusy(true);
 		try {
-			await parseApiResponse(await apiFetch(`${API}/config/reset`, { method: "POST" }), "Zurücksetzen fehlgeschlagen");
+			await parseApiResponse(await apiFetch(`${API}/config/reset`, { method: "POST" }), "Reset failed");
 			await reload();
-			setMessage({ kind: "ok", text: "Zurückgesetzt – die Website nutzt wieder die Vorlagen-Werte." });
+			setMessage({ kind: "ok", text: "Reset – your website uses the template values again." });
 		} catch (err) {
 			setMessage({ kind: "error", text: err instanceof Error ? err.message : String(err) });
 		}
@@ -233,11 +233,11 @@ function DesignSystemPage() {
 					<div className="dsa-msg dsa-msg--error">
 						{load.message}{" "}
 						<button type="button" className="dsa-btn dsa-btn--sm" onClick={reload}>
-							Erneut versuchen
+							Try again
 						</button>
 					</div>
 				) : (
-					<p className="dsa-loading">Lädt …</p>
+					<p className="dsa-loading">Loading …</p>
 				)}
 			</div>
 		);
@@ -256,7 +256,7 @@ function DesignSystemPage() {
 					<path d={ICONS[t.id]} />
 				</svg>
 				{t.label}
-				{n ? <span className="dsa-badge" title={issueCount(t.id) ? "Eingaben prüfen" : "Kontrast-Hinweise"}>{n}</span> : null}
+				{n ? <span className="dsa-badge" title={issueCount(t.id) ? "Check your entries" : "Contrast warnings"}>{n}</span> : null}
 			</button>
 		);
 	};
@@ -267,24 +267,24 @@ function DesignSystemPage() {
 			<PreviewStyles config={validation?.ok ? validation.config : draft} generated={generated} fonts={fonts} />
 			<header className="dsa-head">
 				<div>
-					<h2>Design-System</h2>
-					<p>{saved.exists ? "Eigene Einstellungen sind auf der Website aktiv." : "Noch nichts gespeichert – die Website nutzt die Werte der Vorlage."}</p>
+					<h2>Design System</h2>
+					<p>{saved.exists ? "Your settings are live on the website." : "Nothing saved yet – your website uses the template values."}</p>
 				</div>
 				<div className="dsa-actions">
-					<span className={`dsa-status${dirty ? " dsa-status--dirty" : ""}`}>{dirty ? "Ungespeicherte Änderungen" : "Alles gespeichert"}</span>
+					<span className={`dsa-status${dirty ? " dsa-status--dirty" : ""}`}>{dirty ? "Unsaved changes" : "All saved"}</span>
 					<button type="button" className={`dsa-btn dsa-btn--sm${showPreview ? " is-on" : ""}`} aria-pressed={showPreview} onClick={() => togglePreview(!showPreview)}>
-						Vorschau
+						Preview
 					</button>
 					<button type="button" className="dsa-btn" disabled={!dirty || busy} onClick={() => (setDraft(saved.config), setMessage(null))}>
-						Verwerfen
+						Discard
 					</button>
 					<button type="button" className="dsa-btn dsa-btn--primary" disabled={(!dirty && saved.exists) || busy || issues.length > 0} onClick={save}>
-						{busy ? "Speichert …" : "Speichern"}
+						{busy ? "Saving …" : "Save"}
 					</button>
 				</div>
 			</header>
 			<div className={`dsa-shell${showPreview ? " dsa-shell--preview" : ""}`}>
-				<nav className="dsa-nav" aria-label="Bereiche">
+				<nav className="dsa-nav" aria-label="Sections">
 					{TABS.filter((t) => !("bottom" in t)).map(navButton)}
 					<div className="dsa-nav__sep" />
 					{TABS.filter((t) => "bottom" in t).map(navButton)}
@@ -308,7 +308,7 @@ function DesignSystemPage() {
 					) : null}
 					{issues.length ? (
 						<div className="dsa-msg dsa-msg--error" role="alert">
-							Bitte korrigieren, damit gespeichert werden kann:
+							Please fix the following so you can save:
 							<ul>
 								{issues.slice(0, 8).map((i) => (
 									<li key={i.path + i.message}>{describeIssue(i, draft)}</li>
@@ -329,28 +329,28 @@ function DesignSystemPage() {
 					{tab === "einstellungen" ? <SettingsTab config={draft} generated={generated} update={update} /> : null}
 				</main>
 				{showPreview ? (
-					<aside className="dsa-side" aria-label="Vorschau">
+					<aside className="dsa-side" aria-label="Preview">
 						<div className="dsa-preview-wrap">
 							<div className="dsa-preview-bar">
-								<strong>Vorschau</strong>
+								<strong>Preview</strong>
 								<div className="dsa-actions" style={{ gap: 6 }}>
 									<Segmented
-										label="Bildschirm"
+										label="Screen"
 										value={viewport}
 										options={[
 											{ value: "desktop", label: "Desktop" },
 											{ value: "tablet", label: "Tablet" },
-											{ value: "mobile", label: "Handy" },
+											{ value: "mobile", label: "Mobile" },
 										]}
 										onChange={setViewport}
 									/>
 									{draft.colorMode === "both" ? (
 										<Segmented
-											label="Farbschema"
+											label="Color scheme"
 											value={mode}
 											options={[
-												{ value: "light", label: "Hell" },
-												{ value: "dark", label: "Dunkel" },
+												{ value: "light", label: "Light" },
+												{ value: "dark", label: "Dark" },
 											]}
 											onChange={setMode}
 										/>
@@ -410,13 +410,13 @@ function DataTab(props: {
 			const r = importPresetJson(text);
 			if (r.ok) {
 				props.setDraft(r.config);
-				setReport({ title: `„${file.name}“ geladen – noch nicht gespeichert.`, kind: "ok", lines: r.report });
+				setReport({ title: `“${file.name}” loaded – not saved yet.`, kind: "ok", lines: r.report });
 			} else setReport({ title: r.error, kind: "error", lines: r.issues?.slice(0, 8).map((i) => `${i.path}: ${i.message}`) });
 		} else {
 			const r = importCoreFile(text, config, props.fonts.catalog);
 			if (r.ok) {
 				props.setDraft(r.config);
-				setReport({ title: `„${file.name}“ importiert – noch nicht gespeichert. Bitte in der Vorschau prüfen und speichern.`, kind: "ok", core: r.report });
+				setReport({ title: `“${file.name}” imported – not saved yet. Please check the preview, then save.`, kind: "ok", core: r.report });
 			} else setReport({ title: r.error, kind: "error", lines: r.issues?.slice(0, 8).map((i) => `${i.path}: ${i.message}`) });
 		}
 		if (jsonRef.current) jsonRef.current.value = "";
@@ -437,25 +437,25 @@ function DataTab(props: {
 					) : null}
 					{report.core ? (
 						<>
-							<ReportList title="Übernommen" items={report.core.applied} />
-							<ReportList title="Hinweise" items={report.core.notes} />
-							<ReportList title="Nicht übernommen" items={report.core.skipped} />
+							<ReportList title="Imported" items={report.core.applied} />
+							<ReportList title="Notes" items={report.core.notes} />
+							<ReportList title="Not imported" items={report.core.skipped} />
 						</>
 					) : null}
 				</div>
 			) : null}
-			<Section title="Sichern & übertragen" intro="Die Preset-Datei enthält alle Einstellungen – zum Sichern oder für die nächste EmDash-Website. Ein Import ersetzt den Entwurf; gespeichert wird erst mit „Speichern“.">
+			<Section title="Back up & transfer" intro="The preset file contains all settings – as a backup or for your next EmDash website. Importing replaces your draft; nothing is saved until you click “Save”.">
 				<div className="dsa-actions">
 					<button type="button" className="dsa-btn" onClick={() => download(`design-system-${stamp}.json`, exportPresetJson(config, config.meta.name), "application/json")}>
-						Preset herunterladen
+						Download preset
 					</button>
 					<button type="button" className="dsa-btn" onClick={() => jsonRef.current?.click()}>
-						Preset laden …
+						Load preset …
 					</button>
 					<input ref={jsonRef} type="file" accept=".json,application/json" hidden onChange={(e) => onFile("json", e.target.files?.[0])} />
 				</div>
 			</Section>
-			<Section title="CoreFramework" intro="Austausch mit CoreFramework über .core-Dateien. Übernommen werden Farben und Skalen; Komponenten und eigene Stylesheets nicht – der Bericht zeigt die Details.">
+			<Section title="CoreFramework" intro="Exchange settings with CoreFramework using .core files. Colors and scales are transferred; components and custom stylesheets are not – the report shows the details.">
 				<div className="dsa-actions">
 					<button
 						type="button"
@@ -463,39 +463,39 @@ function DataTab(props: {
 						onClick={() => {
 							const { file, report: lines } = exportCoreFile(config, config.meta.name);
 							download(`design-system-${stamp}.core`, file, "text/plain;charset=utf-8");
-							setReport({ title: ".core-Datei erstellt.", kind: "ok", lines });
+							setReport({ title: ".core file created.", kind: "ok", lines });
 						}}
 					>
-						.core herunterladen
+						Download .core
 					</button>
 					<button type="button" className="dsa-btn" onClick={() => coreRef.current?.click()}>
-						.core-Datei laden …
+						Load .core file …
 					</button>
 					<input ref={coreRef} type="file" accept=".core,.json,text/plain" hidden onChange={(e) => onFile("core", e.target.files?.[0])} />
 				</div>
 			</Section>
-			<Section title="Zurücksetzen">
+			<Section title="Reset">
 				<div className="dsa-stack">
 					<div className="dsa-row" style={{ justifyContent: "space-between" }}>
 						<div>
-							<strong>Entwurf auf Vorlage setzen</strong>
-							<span className="dsa-help">Alle Felder zurück auf die Werte der Vorlage. Wirkt erst nach „Speichern“.</span>
+							<strong>Reset draft to template</strong>
+							<span className="dsa-help">Sets all fields back to the template values. Takes effect after “Save”.</span>
 						</div>
 						<button
 							type="button"
 							className="dsa-btn"
-							onClick={() => (props.setDraft(structuredClone(props.defaults)), setReport({ title: "Entwurf auf die Vorlage gesetzt – noch nicht gespeichert.", kind: "ok" }))}
+							onClick={() => (props.setDraft(structuredClone(props.defaults)), setReport({ title: "Draft reset to template – not saved yet.", kind: "ok" }))}
 						>
-							Auf Vorlage setzen
+							Reset to template
 						</button>
 					</div>
 					<div className="dsa-row" style={{ justifyContent: "space-between" }}>
 						<div>
-							<strong>Einstellungen löschen</strong>
-							<span className="dsa-help">Entfernt alles Gespeicherte sofort – die Website sieht danach exakt aus wie die Vorlage. Hochgeladene Schriften bleiben.</span>
+							<strong>Delete settings</strong>
+							<span className="dsa-help">Removes everything saved right away – your website will look exactly like the template. Uploaded fonts are kept.</span>
 						</div>
 						<button type="button" className="dsa-btn dsa-btn--danger" disabled={!props.savedExists || props.busy} onClick={props.onReset}>
-							Einstellungen löschen
+							Delete settings
 						</button>
 					</div>
 				</div>
@@ -509,12 +509,12 @@ function SettingsTab(props: { config: DesignSystemConfig; generated: GeneratedCs
 	const prefixOk = /^(?:[a-z][a-z0-9]{0,9}-)?$/.test(config.variablePrefix);
 	return (
 		<>
-			<Section title="CSS-Variablen">
+			<Section title="CSS variables">
 				<div className="dsa-grid dsa-grid--2">
 					<Field
-						label="Präfix"
-						error={prefixOk ? undefined : "Kleinbuchstaben/Ziffern, mit Buchstabe beginnend, endet mit „-“ (z. B. ds-)"}
-						help="Leer = Namen wie im CoreFramework (--primary, --text-m). Mit Präfix z. B. --ds-primary."
+						label="Prefix"
+						error={prefixOk ? undefined : "Lowercase letters/digits, starts with a letter, ends with “-” (e.g. ds-)"}
+						help="Empty = names as in CoreFramework (--primary, --text-m). With a prefix, e.g. --ds-primary."
 					>
 						{(id) => (
 							<input
@@ -522,7 +522,7 @@ function SettingsTab(props: { config: DesignSystemConfig; generated: GeneratedCs
 								className="dsa-input dsa-mono"
 								value={config.variablePrefix}
 								maxLength={11}
-								placeholder="kein Präfix"
+								placeholder="no prefix"
 								onChange={(e) => {
 									const v = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "");
 									update((d) => (d.variablePrefix = v));
@@ -530,22 +530,22 @@ function SettingsTab(props: { config: DesignSystemConfig; generated: GeneratedCs
 							/>
 						)}
 					</Field>
-					<Field label="Name des Presets" help="Erscheint in exportierten Dateien.">
+					<Field label="Preset name" help="Shown in exported files.">
 						{(id) => <input id={id} className="dsa-input" value={config.meta.name ?? ""} maxLength={80} onChange={(e) => update((d) => (d.meta.name = e.target.value || undefined))} />}
 					</Field>
 				</div>
 				{props.generated ? (
-					<More label={`Alle ${props.generated.variables.length} Variablen anzeigen`}>
+					<More label={`Show all ${props.generated.variables.length} variables`}>
 						<div className="dsa-vars">{props.generated.variables.join("\n")}</div>
 					</More>
 				) : null}
 			</Section>
-			<Section title="Hilfsklassen">
+			<Section title="Utility classes">
 				<Toggle
 					checked={config.output.utilityClasses}
 					onChange={(on) => update((d) => (d.output.utilityClasses = on))}
-					label="CoreFramework-Hilfsklassen ausgeben"
-					help="Klassen wie .bg-primary, .text-l oder .padding-m für eigene Blöcke. Macht das CSS größer – nur einschalten, wenn sie genutzt werden."
+					label="Output CoreFramework utility classes"
+					help="Classes like .bg-primary, .text-l or .padding-m for your own blocks. Makes the CSS larger – only turn on if you use them."
 				/>
 			</Section>
 		</>

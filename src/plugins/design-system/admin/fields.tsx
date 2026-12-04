@@ -67,10 +67,10 @@ export function NumberInput(props: {
 			{props.unit ? <span className="dsa-unit">{props.unit}</span> : null}
 			{props.stepper !== false ? (
 				<span className="dsa-stepper">
-					<button type="button" tabIndex={-1} aria-label="Erhöhen" onClick={() => nudge(1)}>
+					<button type="button" tabIndex={-1} aria-label="Increase" onClick={() => nudge(1)}>
 						+
 					</button>
-					<button type="button" tabIndex={-1} aria-label="Verringern" onClick={() => nudge(-1)}>
+					<button type="button" tabIndex={-1} aria-label="Decrease" onClick={() => nudge(-1)}>
 						–
 					</button>
 				</span>
@@ -155,7 +155,7 @@ export function parseColorInput(raw: string): string | null {
 export function SwatchPicker(props: { value: string; onChange: (hex: string) => void; label: string; size?: "sm" | "md"; title?: string }) {
 	return (
 		<span className={`dsa-swatchpick dsa-swatchpick--${props.size ?? "md"}`} style={{ background: props.value }} title={props.title ?? props.label}>
-			<input type="color" aria-label={`${props.label} – Farbwähler`} value={props.value.slice(0, 7)} onChange={(e) => props.onChange(e.target.value)} />
+			<input type="color" aria-label={`${props.label} – color picker`} value={props.value.slice(0, 7)} onChange={(e) => props.onChange(e.target.value)} />
 		</span>
 	);
 }
@@ -182,7 +182,7 @@ export function ColorText(props: { id?: string; value: string; onChange: (hex: s
 			className={`dsa-input dsa-mono dsa-colortext${bad ? " is-invalid" : ""}`}
 			value={text}
 			spellCheck={false}
-			title={`${formatOklch(props.value)} – Eingabe als Hex oder oklch(…)`}
+			title={`${formatOklch(props.value)} – enter as hex or oklch(…)`}
 			aria-invalid={bad}
 			onClick={(e) => e.stopPropagation()}
 			onChange={(e) => {
@@ -227,7 +227,7 @@ export function Section(props: { title: string; intro?: React.ReactNode; childre
 export function More(props: { label?: string; children: React.ReactNode }) {
 	return (
 		<details className="dsa-more">
-			<summary>{props.label ?? "Weitere Einstellungen"}</summary>
+			<summary>{props.label ?? "More settings"}</summary>
 			<div className="dsa-more__body">{props.children}</div>
 		</details>
 	);

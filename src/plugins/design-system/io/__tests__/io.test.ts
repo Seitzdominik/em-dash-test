@@ -28,7 +28,7 @@ describe("JSON-Preset", () => {
 
 	it("default-preset.json entspricht dem Vorlagen-Standard", () => {
 		const file = JSON.parse(readFileSync(new URL("../../default-preset.json", import.meta.url), "utf8"));
-		const expected = exportPreset(createDefaultConfig(), "EmDash-Vorlage (Standard)");
+		const expected = exportPreset(createDefaultConfig(), "EmDash template (default)");
 		expect({ ...file, exportedAt: "" }).toEqual({ ...JSON.parse(JSON.stringify(expected)), exportedAt: "" });
 	});
 });
@@ -142,11 +142,11 @@ describe(".core (CoreFramework)", () => {
 		expect(r.config.spacing.scale.maxBase).toBe(28);
 		const all = [...r.report.skipped, ...r.report.notes].join("\n");
 		expect(all).toContain("var()");
-		expect(all).toContain("Stylesheet-Gruppen");
-		expect(all).toContain("Komponenten");
-		expect(all).toContain("weitere Schriftgrößen-Gruppe");
-		expect(all).toContain("„Manrope“ ist im Katalog");
-		expect(all).toContain("„Comic Neue“ ist nicht im Katalog");
+		expect(all).toContain("stylesheet groups");
+		expect(all).toContain("components (COMPONENTS)");
+		expect(all).toContain("more font size group");
+		expect(all).toContain('"Manrope" is available in the catalog');
+		expect(all).toContain('"Comic Neue" is not in the catalog');
 		expect(all).toContain("root_font_size 10");
 		expect(validateConfig(r.config).ok).toBe(true);
 	});
@@ -176,6 +176,6 @@ describe(".core (CoreFramework)", () => {
 	});
 
 	it("Export-Bericht nennt, was nur im JSON steckt", () => {
-		expect(exportCorePreset(createDefaultConfig()).report.join(" ")).toContain("Nur im JSON-Preset");
+		expect(exportCorePreset(createDefaultConfig()).report.join(" ")).toContain("Only included in the JSON preset");
 	});
 });

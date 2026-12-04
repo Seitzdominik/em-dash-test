@@ -134,8 +134,8 @@ describe("Kontrast", () => {
 		const c = cfg((c) => (c.colors.find((x) => x.id === "text")!.light = "#cccccc"));
 		const { contrast } = generateCss(c, { fonts });
 		const failing = contrast.filter((x) => !x.ok).map((x) => `${x.label}/${x.mode}`);
-		expect(failing).toContain("Text auf Hintergrund/hell");
-		expect(failing).not.toContain("Text auf Hintergrund/dunkel");
+		expect(failing).toContain("Text on background/light");
+		expect(failing).not.toContain("Text on background/dark");
 	});
 });
 
@@ -229,7 +229,7 @@ describe("Farbschema (nur hell / nur dunkel)", () => {
 		expect(r.css).toContain("html .theme-switcher{display:none!important}");
 		expect(rootBlock(r.css)).toContain("--color-bg:#0a0a0a");
 		expect(r.contrast.length).toBeGreaterThan(0);
-		expect(r.contrast.every((c) => c.mode === "dunkel")).toBe(true);
+		expect(r.contrast.every((c) => c.mode === "dark")).toBe(true);
 	});
 
 	it("nur hell: helle Werte, Vorlagen-Tokens unverändert", () => {
@@ -237,7 +237,7 @@ describe("Farbschema (nur hell / nur dunkel)", () => {
 		expect(r.css).not.toContain("light-dark(");
 		expect(r.css).toContain("color-scheme:light");
 		expect(rootBlock(r.css)).not.toContain("--color-bg");
-		expect(r.contrast.every((c) => c.mode === "hell")).toBe(true);
+		expect(r.contrast.every((c) => c.mode === "light")).toBe(true);
 	});
 
 	it("Vorschau-Scope bekommt nur color-scheme, ohne Seiten-Selektoren", () => {

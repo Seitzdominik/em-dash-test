@@ -14,8 +14,8 @@ export const FAMILY_RE = /^[A-Za-z0-9][A-Za-z0-9 \-]{0,59}$/;
 const hex = z
 	.string()
 	.transform((v) => v.trim().toLowerCase())
-	.pipe(z.string().regex(HEX_RE, "Farbe muss als Hex-Wert (#rrggbb) vorliegen"));
-const step = z.string().regex(STEP_RE, "Ungültige Stufe");
+	.pipe(z.string().regex(HEX_RE, "Color must be a hex value (#rrggbb)"));
+const step = z.string().regex(STEP_RE, "Invalid step");
 const id = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);
 
 export const colorGroupEnum = z.enum(["brand", "neutral", "status", "custom"]);
@@ -23,7 +23,7 @@ export const colorGroupEnum = z.enum(["brand", "neutral", "status", "custom"]);
 export const paletteColorSchema = z.object({
 	id,
 	label: z.string().trim().min(1).max(60),
-	slug: z.string().regex(SLUG_RE, "Nur a–z, 0–9 und Bindestrich, mit Buchstabe beginnend"),
+	slug: z.string().regex(SLUG_RE, "Only a–z, 0–9 and hyphens, starting with a letter"),
 	group: colorGroupEnum,
 	description: z.string().max(200).optional(),
 	light: hex,
@@ -69,7 +69,7 @@ export const fluidScaleSchema = z
 		fixSmallSteps: z.boolean(),
 	})
 	.refine((s) => s.maxViewport > s.minViewport, {
-		message: "Viewport max muss größer als min sein",
+		message: "Max viewport must be greater than min",
 		path: ["maxViewport"],
 	});
 
@@ -78,7 +78,7 @@ const radiusPreset = z.union([z.enum(["none", "sm", "md", "lg"]), z.number().min
 
 export const configSchema = z.object({
 	schemaVersion: z.literal(SCHEMA_VERSION),
-	variablePrefix: z.string().regex(/^(?:[a-z][a-z0-9]{0,9}-)?$/, "Präfix wie „ds-“ (Kleinbuchstaben, endet mit -)"),
+	variablePrefix: z.string().regex(/^(?:[a-z][a-z0-9]{0,9}-)?$/, "Prefix like \"ds-\" (lowercase, ends with -)"),
 	/** both = Hell + Dunkel (folgt System, Umschalter im Footer); light/dark = nur dieses Schema, Umschalter ausgeblendet */
 	colorMode: z.enum(["both", "light", "dark"]).default("both"),
 	colors: z.array(paletteColorSchema).min(1).max(60),
@@ -174,23 +174,23 @@ export function validateConfig(input: unknown): { ok: true; config: DesignSystem
 	const ids = new Set<string>();
 	const slugs = new Set<string>();
 	config.colors.forEach((c, i) => {
-		if (ids.has(c.id)) issues.push({ path: `colors.${i}.id`, message: "Doppelte Farb-ID" });
-		if (slugs.has(c.slug)) issues.push({ path: `colors.${i}.slug`, message: `Technischer Name „${c.slug}“ ist doppelt` });
+		if (ids.has(c.id)) issues.push({ path: `colors.${i}.id`, message: "Duplicate color ID" });
+		if (slugs.has(c.slug)) issues.push({ path: `colors.${i}.slug`, message: `Technical name "${c.slug}" is used twice` });
 		if (isReservedSlug(c.slug))
-			issues.push({ path: `colors.${i}.slug`, message: `„${c.slug}“ ist reserviert (kollidiert mit Skalen-Variablen)` });
+			issues.push({ path: `colors.${i}.slug`, message: `"${c.slug}" is reserved (conflicts with scale variables)` });
 		ids.add(c.id);
 		slugs.add(c.slug);
 	});
 	for (const role of CORE_ROLES) {
 		const target = config.roles[role];
 		if (target === null) {
-			if (!OPTIONAL_ROLES.includes(role)) issues.push({ path: `roles.${role}`, message: "Rolle braucht eine Farbe" });
+			if (!OPTIONAL_ROLES.includes(role)) issues.push({ path: `roles.${role}`, message: "Role needs a color" });
 			continue;
 		}
-		if (!ids.has(target)) issues.push({ path: `roles.${role}`, message: "Rolle zeigt auf eine gelöschte Farbe" });
+		if (!ids.has(target)) issues.push({ path: `roles.${role}`, message: "Role points to a deleted color" });
 	}
 	for (const key of ["color", "hoverColor"] as const) {
-		if (!ids.has(config.links[key])) issues.push({ path: `links.${key}`, message: "Link-Farbe existiert nicht mehr" });
+		if (!ids.has(config.links[key])) issues.push({ path: `links.${key}`, message: "Link color no longer exists" });
 	}
 	return issues.length ? { ok: false, issues } : { ok: true, config };
 }

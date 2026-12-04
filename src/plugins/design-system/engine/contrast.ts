@@ -40,7 +40,7 @@ export function onColor(bg: string): string {
 
 export interface ContrastCheck {
 	label: string;
-	mode: "hell" | "dunkel";
+	mode: "light" | "dark";
 	fg: string;
 	bg: string;
 	ratio: number;

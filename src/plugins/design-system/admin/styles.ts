@@ -16,8 +16,9 @@ color:var(--dsa-text);font-size:14px;line-height:1.45;container:dsa/inline-size}
 .dsa code{font-family:ui-monospace,Menlo,Consolas,monospace}
 
 /* Kopfzeile */
-.dsa-head{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
-padding:12px 0;margin-bottom:12px;background:var(--dsa-bg);border-bottom:1px solid var(--dsa-line)}
+/* EmDash-Scrollbereich hat 24px Innenabstand (p-6): Kopfzeile darüber ziehen, damit beim Scrollen nichts durchblitzt */
+.dsa-head{position:sticky;top:-24px;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+margin:-24px -24px 16px;padding:36px 24px 14px;background:var(--dsa-elev);border-bottom:1px solid var(--dsa-line)}
 .dsa-head p{margin:2px 0 0;color:var(--dsa-sub);font-size:13px}
 .dsa-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .dsa-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--dsa-sub)}
@@ -45,7 +46,7 @@ background:var(--dsa-bg);color:var(--dsa-text);font:inherit;font-weight:500;curs
 .dsa-shell--preview{grid-template-columns:180px minmax(0,1fr) minmax(330px,32%)}
 @container dsa (max-width:1180px){.dsa-shell--preview{grid-template-columns:minmax(0,1fr) minmax(320px,38%)}.dsa-shell--preview .dsa-nav{grid-column:1/-1;position:static;flex-direction:row;flex-wrap:wrap}.dsa-shell--preview .dsa-nav button{width:auto}.dsa-shell--preview .dsa-nav__sep{display:none}}
 @container dsa (max-width:820px){.dsa-shell,.dsa-shell--preview{grid-template-columns:minmax(0,1fr)}.dsa-nav{position:static;flex-direction:row;flex-wrap:wrap}.dsa-nav button{width:auto}.dsa-nav__sep{display:none}.dsa-side{position:static;max-height:none}}
-.dsa-nav{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px}
+.dsa-nav{position:sticky;top:88px;display:flex;flex-direction:column;gap:2px}
 .dsa-nav__sep{height:1px;background:var(--dsa-line);margin:10px 4px}
 .dsa-nav button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:9px;background:none;
 font:inherit;color:var(--dsa-sub);cursor:pointer;text-align:left}
@@ -198,7 +199,7 @@ position:relative;cursor:pointer;transition:background .15s}
 .dsa-step__px{display:flex;flex-direction:column;font-size:12px;font-variant-numeric:tabular-nums;color:var(--dsa-sub);line-height:1.5}
 .dsa-step__px b{color:var(--dsa-text);font-weight:600}
 .dsa-step--base{background:var(--dsa-tint)}
-.dsa-step--base::before{content:"Basis";position:absolute;left:20px;top:-1px;transform:translateY(-50%);font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+.dsa-step--base::before{content:"Base";position:absolute;left:20px;top:-1px;transform:translateY(-50%);font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
 background:var(--dsa-brand);color:#fff;padding:1px 6px;border-radius:5px}
 .dsa-step--warn .dsa-step__px span:first-child{color:var(--dsa-warn)}
 .dsa-sample{white-space:nowrap;overflow:hidden;text-overflow:clip;line-height:1.15;min-width:0;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
@@ -233,11 +234,11 @@ background:var(--dsa-brand);color:#fff;padding:1px 6px;border-radius:5px}
 .dsa-pair code{font-size:12px;color:var(--dsa-sub)}
 
 /* Vorschau */
-.dsa-side{position:sticky;top:76px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 92px)}
+.dsa-side{position:sticky;top:88px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 190px)}
 .dsa-preview-wrap{border:1px solid var(--dsa-line);border-radius:12px;overflow:hidden;background:var(--dsa-bg);display:flex;flex-direction:column;min-height:0}
 .dsa-preview-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid var(--dsa-line);background:var(--dsa-elev);flex-wrap:wrap}
 .dsa-preview-bar strong{font-size:13px}
-.dsa-preview-scroll{overflow:auto;min-height:0;max-height:calc(100vh - 150px)}
+.dsa-preview-scroll{overflow:auto;min-height:0;max-height:calc(100vh - 240px)}
 .dsa-preview-frame{margin-inline:auto;transition:width .2s}
 
 /* Sonstiges */

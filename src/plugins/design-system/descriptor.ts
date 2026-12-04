@@ -5,12 +5,12 @@ import type { PluginDescriptor } from "emdash";
 export function designSystem(): PluginDescriptor {
 	return {
 		id: "design-system",
-		displayName: "Design-System",
-		description: "Farben, Schriften, Größen, Abstände, Buttons, Links und Rundungen visuell einstellen.",
+		displayName: "Design System",
+		description: "Visually adjust colors, fonts, sizes, spacing, buttons, links and corner radii.",
 		version: "0.1.0",
 		entrypoint: fileURLToPath(new URL("./index.ts", import.meta.url)),
 		adminEntry: fileURLToPath(new URL("./admin/index.tsx", import.meta.url)),
-		adminPages: [{ path: "/", label: "Design-System", icon: "palette" }],
+		adminPages: [{ path: "/", label: "Design System", icon: "palette" }],
 		format: "native",
 		capabilities: ["hooks.page-fragments:register"],
 	} as PluginDescriptor;

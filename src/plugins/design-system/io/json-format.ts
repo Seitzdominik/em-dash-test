@@ -39,22 +39,22 @@ export function importPresetJson(text: string): ImportResult {
 	try {
 		data = JSON.parse(text);
 	} catch {
-		return { ok: false, error: "Die Datei ist kein gültiges JSON." };
+		return { ok: false, error: "The file is not valid JSON." };
 	}
-	if (!data || typeof data !== "object") return { ok: false, error: "Leere oder ungültige Datei." };
+	if (!data || typeof data !== "object") return { ok: false, error: "Empty or invalid file." };
 	const obj = data as Record<string, unknown>;
 	const report: string[] = [];
 	let config: unknown = obj;
 	if (obj.format === PRESET_FORMAT) {
 		if (typeof obj.version === "number" && obj.version > PRESET_VERSION) {
-			return { ok: false, error: `Preset-Version ${obj.version} ist neuer als dieses Plugin (${PRESET_VERSION}).` };
+			return { ok: false, error: `Preset version ${obj.version} is newer than this plugin (${PRESET_VERSION}).` };
 		}
 		config = obj.config;
-		if (typeof obj.name === "string") report.push(`Preset „${obj.name}“ geladen.`);
+		if (typeof obj.name === "string") report.push(`Preset "${obj.name}" loaded.`);
 	} else if ("modulesData" in obj) {
-		return { ok: false, error: "Das ist ein CoreFramework-Preset als JSON – bitte über „.core importieren“ laden." };
+		return { ok: false, error: "This is a CoreFramework preset as JSON. Please load it via \"Import .core\"." };
 	}
 	const result = validateConfig(config);
-	if (!result.ok) return { ok: false, error: "Das Preset enthält ungültige Werte.", issues: result.issues };
+	if (!result.ok) return { ok: false, error: "The preset contains invalid values.", issues: result.issues };
 	return { ok: true, config: result.config, report };
 }

@@ -26,17 +26,17 @@ const color = (
 });
 
 export const DEFAULT_COLORS: PaletteColor[] = [
-	color("primary", "Primär", "brand", "#171717", "#fafafa", { description: "Buttons, Links, Fokus (Vorlage: --color-brand)" }),
-	color("secondary", "Sekundär", "brand", "#0f766e", "#2dd4bf"),
-	color("tertiary", "Tertiär", "brand", "#6d28d9", "#a78bfa"),
+	color("primary", "Primary", "brand", "#171717", "#fafafa", { description: "Buttons, links, focus (template: --color-brand)" }),
+	color("secondary", "Secondary", "brand", "#0f766e", "#2dd4bf"),
+	color("tertiary", "Tertiary", "brand", "#6d28d9", "#a78bfa"),
 	color("text", "Text", "neutral", "#171717", "#ededed"),
-	color("text-secondary", "Text sekundär", "neutral", "#525252", "#a3a3a3"),
-	color("background", "Hintergrund", "neutral", "#fafafa", "#0a0a0a", { description: "Seiten-Hintergrund" }),
-	color("surface", "Fläche", "neutral", "#ffffff", "#141414", { description: "Cards, Eingabefelder, Menüs" }),
-	color("border", "Rahmen", "neutral", "#e5e5e5", "#262626"),
-	color("success", "Erfolg", "status", "#15803d", "#4ade80"),
-	color("warning", "Warnung", "status", "#b45309", "#fbbf24"),
-	color("error", "Fehler", "status", "#b91c1c", "#f87171"),
+	color("text-secondary", "Secondary text", "neutral", "#525252", "#a3a3a3"),
+	color("background", "Background", "neutral", "#fafafa", "#0a0a0a", { description: "Page background" }),
+	color("surface", "Surface", "neutral", "#ffffff", "#141414", { description: "Cards, inputs, menus" }),
+	color("border", "Border", "neutral", "#e5e5e5", "#262626"),
+	color("success", "Success", "status", "#15803d", "#4ade80"),
+	color("warning", "Warning", "status", "#b45309", "#fbbf24"),
+	color("error", "Error", "status", "#b91c1c", "#f87171"),
 	color("info", "Info", "status", "#1d4ed8", "#60a5fa"),
 ];
 

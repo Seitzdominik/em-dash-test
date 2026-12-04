@@ -45,44 +45,44 @@ const Chevron = () => (
 );
 
 const GROUPS: Array<{ id: PaletteColor["group"]; label: string }> = [
-	{ id: "brand", label: "Markenfarben" },
-	{ id: "neutral", label: "Neutrale Farben" },
-	{ id: "status", label: "Statusfarben" },
-	{ id: "custom", label: "Weitere Farben" },
+	{ id: "brand", label: "Brand colors" },
+	{ id: "neutral", label: "Neutral colors" },
+	{ id: "status", label: "Status colors" },
+	{ id: "custom", label: "More colors" },
 ];
 
 export const ROLE_INFO: Record<CoreRole, { label: string; help: string }> = {
-	brand: { label: "Akzent & Buttons", help: "Buttons, Fokus-Rahmen, Hervorhebungen. Die Schrift auf Buttons wird automatisch lesbar gewählt." },
-	text: { label: "Text", help: "Überschriften und Fließtext" },
-	textSecondary: { label: "Text, zweitrangig", help: "Einleitungen und Untertitel" },
-	muted: { label: "Text, dezent", help: "Datum, Beschriftungen. Leer lassen = wie in der Vorlage." },
-	background: { label: "Seitenhintergrund", help: "Hintergrund der ganzen Seite" },
-	surface: { label: "Karten & Felder", help: "Karten, Eingabefelder, Menüs, Cookie-Banner" },
-	border: { label: "Linien & Rahmen", help: "Trennlinien und Rahmen" },
+	brand: { label: "Accent & buttons", help: "Buttons, focus outlines, highlights. The text color on buttons is picked automatically for readability." },
+	text: { label: "Text", help: "Headings and body text" },
+	textSecondary: { label: "Text, secondary", help: "Intros and subtitles" },
+	muted: { label: "Text, subtle", help: "Dates, captions. Leave empty = same as the template." },
+	background: { label: "Page background", help: "Background of the whole page" },
+	surface: { label: "Cards & fields", help: "Cards, input fields, menus, cookie banner" },
+	border: { label: "Lines & borders", help: "Dividers and borders" },
 };
 
 const ROLE_SHORT: Record<string, string> = {
 	brand: "Buttons",
 	text: "Text",
 	textSecondary: "Text 2",
-	muted: "Dezent",
-	background: "Hintergrund",
-	surface: "Karten",
-	border: "Linien",
+	muted: "Subtle",
+	background: "Background",
+	surface: "Cards",
+	border: "Lines",
 	"links.color": "Links",
-	"links.hoverColor": "Link-Hover",
+	"links.hoverColor": "Link hover",
 };
 
 const WEIGHTS = [
-	{ value: 100, label: "100 · Hauchdünn" },
-	{ value: 200, label: "200 · Extraleicht" },
-	{ value: 300, label: "300 · Leicht" },
-	{ value: 400, label: "400 · Normal" },
+	{ value: 100, label: "100 · Thin" },
+	{ value: 200, label: "200 · Extra Light" },
+	{ value: 300, label: "300 · Light" },
+	{ value: 400, label: "400 · Regular" },
 	{ value: 500, label: "500 · Medium" },
-	{ value: 600, label: "600 · Halbfett" },
-	{ value: 700, label: "700 · Fett" },
-	{ value: 800, label: "800 · Extrafett" },
-	{ value: 900, label: "900 · Schwarz" },
+	{ value: 600, label: "600 · Semi Bold" },
+	{ value: 700, label: "700 · Bold" },
+	{ value: 800, label: "800 · Extra Bold" },
+	{ value: 900, label: "900 · Black" },
 ];
 
 /** Farbwert, wie er im gewählten Farbschema auf der Website erscheint. */
@@ -114,13 +114,13 @@ function ColorModeCard({ config, update }: Pick<TabProps, "config" | "update">) 
 		);
 	};
 	const modes: Array<{ value: ColorMode; title: string; text: string; pics: Array<"light" | "dark"> }> = [
-		{ value: "both", title: "Hell & Dunkel", text: "Folgt der Einstellung des Geräts; Besucher können im Footer umschalten.", pics: ["light", "dark"] },
-		{ value: "light", title: "Nur hell", text: "Immer hell. Der Umschalter im Footer wird ausgeblendet.", pics: ["light"] },
-		{ value: "dark", title: "Nur dunkel", text: "Immer dunkel. Der Umschalter im Footer wird ausgeblendet.", pics: ["dark"] },
+		{ value: "both", title: "Light & dark", text: "Follows the device setting; visitors can switch in the footer.", pics: ["light", "dark"] },
+		{ value: "light", title: "Light only", text: "Always light. The switch in the footer is hidden.", pics: ["light"] },
+		{ value: "dark", title: "Dark only", text: "Always dark. The switch in the footer is hidden.", pics: ["dark"] },
 	];
 	return (
-		<Section title="Farbschema" intro="Soll die Website hell, dunkel oder beides anbieten?">
-			<div className="dsa-modes" role="radiogroup" aria-label="Farbschema">
+		<Section title="Color scheme" intro="Should your website be light, dark or offer both?">
+			<div className="dsa-modes" role="radiogroup" aria-label="Color scheme">
 				{modes.map((m) => (
 					<button key={m.value} type="button" role="radio" aria-checked={config.colorMode === m.value} className="dsa-mode" onClick={() => update((d) => (d.colorMode = m.value))}>
 						<span className="dsa-mode__pic">{m.pics.map(pic)}</span>
@@ -184,11 +184,11 @@ function ColorRow(props: {
 					</span>
 					<code>{v}</code>
 				</span>
-				<ColorText value={value} onChange={setValue} label={`${color.label} – Farbwert`} />
+				<ColorText value={value} onChange={setValue} label={`${color.label} – color value`} />
 				{cm === "both" ? (
-					<span className="dsa-crow__dark" title={`Dunkelwert ${dark}`}>
+					<span className="dsa-crow__dark" title={`Dark value ${dark}`}>
 						<span className="dsa-dot" style={{ background: dark }} />
-						{color.dark === "auto" ? "Dunkel: auto" : "Dunkel: eigen"}
+						{color.dark === "auto" ? "Dark: auto" : "Dark: custom"}
 					</span>
 				) : (
 					<span />
@@ -220,7 +220,7 @@ function ColorRow(props: {
 								/>
 							)}
 						</Field>
-						<Field label="Variablenname" error={slugError}>
+						<Field label="Variable name" error={slugError}>
 							{(id) => (
 								<input
 									id={id}
@@ -236,45 +236,45 @@ function ColorRow(props: {
 								/>
 							)}
 						</Field>
-						<Field label="Gruppe">
+						<Field label="Group">
 							{(id) => <Select id={id} value={color.group} options={GROUPS.map((g) => ({ value: g.id, label: g.label }))} onChange={(g) => set((c) => (c.group = g))} />}
 						</Field>
 						{cm === "both" ? (
-							<Field label="Dunkelwert" help={color.dark === "auto" ? "Wird aus dem Hellwert berechnet." : undefined}>
+							<Field label="Dark value" help={color.dark === "auto" ? "Calculated from the light value." : undefined}>
 								{(id) => (
 									<div className="dsa-stack" style={{ gap: 8 }}>
 										<Segmented
-											label="Dunkelwert"
+											label="Dark value"
 											full
 											value={color.dark === "auto" ? "auto" : "manual"}
 											options={[
-												{ value: "auto", label: "Automatisch" },
-												{ value: "manual", label: "Eigener" },
+												{ value: "auto", label: "Automatic" },
+												{ value: "manual", label: "Custom" },
 											]}
 											onChange={(m) => set((c) => (c.dark = m === "auto" ? "auto" : dark))}
 										/>
-										{color.dark !== "auto" ? <ColorInput id={id} label="Dunkelwert" value={color.dark} onChange={(hex) => set((c) => (c.dark = hex))} /> : null}
+										{color.dark !== "auto" ? <ColorInput id={id} label="Dark value" value={color.dark} onChange={(hex) => set((c) => (c.dark = hex))} /> : null}
 									</div>
 								)}
 							</Field>
 						) : null}
 					</div>
-					<h4 style={{ margin: "20px 0 10px" }}>Abstufungen</h4>
+					<h4 style={{ margin: "20px 0 10px" }}>Shades</h4>
 					<div className="dsa-grid">
-						<Field label="Dunklere Stufen">
+						<Field label="Darker shades">
 							{(id) => <NumberInput id={id} value={color.shades} min={0} max={10} onChange={(n) => set((c) => ((c.shades = Math.round(n)), delete c.locked))} />}
 						</Field>
-						<Field label="Hellere Stufen">
+						<Field label="Lighter shades">
 							{(id) => <NumberInput id={id} value={color.tints} min={0} max={10} onChange={(n) => set((c) => ((c.tints = Math.round(n)), delete c.locked))} />}
 						</Field>
 						<div className="dsa-field" style={{ justifyContent: "flex-end", paddingBottom: 6 }}>
-							<Toggle checked={color.transparencies} onChange={(on) => set((c) => (c.transparencies = on))} label="Transparenzen" help="5 % bis 90 % Deckkraft" />
+							<Toggle checked={color.transparencies} onChange={(on) => set((c) => (c.transparencies = on))} label="Transparencies" help="5% to 90% opacity" />
 						</div>
 					</div>
 					{resolved.shades.length || resolved.tints.length ? (
 						<div style={{ marginTop: 10 }}>
 							{modes.map((m) => (
-								<div key={m} className="dsa-ramp" title={m === "light" ? "Hell" : "Dunkel"}>
+								<div key={m} className="dsa-ramp" title={m === "light" ? "Light" : "Dark"}>
 									{[...resolved.shades].reverse().map((s, i) => (
 										<span key={`d${i}`} style={{ background: s[m] }} title={`${v}-d-${resolved.shades.length - i}`} />
 									))}
@@ -288,21 +288,21 @@ function ColorRow(props: {
 					) : null}
 					{color.locked ? (
 						<p className="dsa-help" style={{ marginTop: 8 }}>
-							Die Abstufungen stammen exakt aus einer .core-Datei.{" "}
+							These shades come exactly from a .core file.{" "}
 							<button type="button" className="dsa-btn dsa-btn--sm" onClick={() => set((c) => delete c.locked)}>
-								Neu berechnen
+								Recalculate
 							</button>
 						</p>
 					) : null}
-					<More label="Beschreibung">
-						<Field label="Beschreibung" wide help="Nur zur Orientierung im Admin.">
+					<More label="Description">
+						<Field label="Description" wide help="Only shown here in the admin, for your reference.">
 							{(id) => (
 								<input
 									id={id}
 									className="dsa-input"
 									value={color.description ?? ""}
 									maxLength={200}
-									placeholder="z. B. Einsatzzweck"
+									placeholder="e.g. what it is used for"
 									onChange={(e) => set((c) => (c.description = e.target.value || undefined))}
 								/>
 							)}
@@ -310,10 +310,10 @@ function ColorRow(props: {
 					</More>
 					<div className="dsa-actions" style={{ marginTop: 16 }}>
 						<button type="button" className="dsa-btn dsa-btn--sm" disabled={props.prevIndex < 0} onClick={() => update((d) => d.colors.splice(props.prevIndex, 0, ...d.colors.splice(index, 1)))}>
-							↑ Nach oben
+							↑ Move up
 						</button>
 						<button type="button" className="dsa-btn dsa-btn--sm" disabled={props.nextIndex < 0} onClick={() => update((d) => d.colors.splice(props.nextIndex, 0, ...d.colors.splice(index, 1)))}>
-							↓ Nach unten
+							↓ Move down
 						</button>
 						<button
 							type="button"
@@ -324,25 +324,25 @@ function ColorRow(props: {
 									const taken = new Set(d.colors.map((x) => x.slug));
 									const copy = structuredClone(d.colors[index]);
 									copy.id = `c${Date.now().toString(36)}`;
-									copy.label = `${copy.label} (Kopie)`.slice(0, 60);
-									copy.slug = uniqueSlug(`${copy.slug}-kopie`, taken);
+									copy.label = `${copy.label} (copy)`.slice(0, 60);
+									copy.slug = uniqueSlug(`${copy.slug}-copy`, taken);
 									d.colors.splice(index + 1, 0, copy);
 								})
 							}
 						>
-							Duplizieren
+							Duplicate
 						</button>
 						<span style={{ flex: 1 }} />
-						{used.length ? <span className="dsa-help">Wird verwendet – zum Löschen erst eine andere Farbe zuweisen.</span> : null}
+						{used.length ? <span className="dsa-help">In use – assign a different color before deleting.</span> : null}
 						<button
 							type="button"
 							className="dsa-btn dsa-btn--sm dsa-btn--danger"
 							disabled={used.length > 0 || config.colors.length <= 1}
 							onClick={() => {
-								if (window.confirm(`Farbe „${color.label}“ löschen? Die Variable ${v} entfällt dann auf der Website.`)) update((d) => d.colors.splice(index, 1));
+								if (window.confirm(`Delete color “${color.label}”? The variable ${v} will then no longer exist on the website.`)) update((d) => d.colors.splice(index, 1));
 							}}
 						>
-							Löschen
+							Delete
 						</button>
 					</div>
 				</div>
@@ -356,7 +356,7 @@ function RolesCard({ config, update, issues }: TabProps) {
 	const byId = new Map(config.colors.map((c) => [c.id, c]));
 	const options = config.colors.map((c) => ({ value: c.id, label: c.label }));
 	return (
-		<Section title="Verwendung auf der Website" intro="Welche Farbe die Vorlage wofür nutzt. Alle übrigen Farben stehen als Variablen für eigene Blöcke bereit.">
+		<Section title="Usage on the website" intro="Which color the template uses for what. All other colors are available as variables for your own blocks.">
 			<div className="dsa-roles">
 				{CORE_ROLES.map((role) => {
 					const c = config.roles[role] ? byId.get(config.roles[role]!) : undefined;
@@ -371,7 +371,7 @@ function RolesCard({ config, update, issues }: TabProps) {
 								<span className="dsa-dot" style={{ background: c ? shownColor(c, cm) : "transparent", border: c ? undefined : "1px dashed var(--dsa-line)" }} />
 								<Select
 									value={config.roles[role] ?? ""}
-									options={[...(OPTIONAL_ROLES.includes(role) ? [{ value: "", label: "Wie Vorlage" }] : []), ...options]}
+									options={[...(OPTIONAL_ROLES.includes(role) ? [{ value: "", label: "Same as template" }] : []), ...options]}
 									onChange={(id) => update((d) => ((d.roles as Record<CoreRole, string | null>)[role] = id === "" ? null : id))}
 								/>
 							</div>
@@ -403,15 +403,15 @@ function ContrastCard({ config, generated }: { config: DesignSystemConfig; gener
 	);
 	return (
 		<Section
-			title="Lesbarkeit"
+			title="Readability"
 			intro={
 				failing.length
-					? `${failing.length} von ${generated.contrast.length} Kombinationen sind schwer lesbar (unter WCAG AA). Speichern ist trotzdem möglich.`
-					: `Alle ${generated.contrast.length} Kombinationen sind gut lesbar (WCAG AA).`
+					? `${failing.length} of ${generated.contrast.length} combinations are hard to read (below WCAG AA). You can still save.`
+					: `All ${generated.contrast.length} combinations are easy to read (WCAG AA).`
 			}
 		>
 			{failing.length ? <ul className="dsa-contrast">{failing.map(row)}</ul> : null}
-			<More label={`Alle bestandenen Prüfungen (${passing.length})`}>
+			<More label={`All passed checks (${passing.length})`}>
 				<ul className="dsa-contrast">{passing.map(row)}</ul>
 			</More>
 		</Section>
@@ -427,7 +427,7 @@ export function ColorsTab(props: TabProps) {
 		update((d) => {
 			const taken = new Set(d.colors.map((x) => x.slug));
 			const last = d.colors.map((c) => c.group).lastIndexOf(group);
-			const color: PaletteColor = { id, label: "Neue Farbe", slug: uniqueSlug("neue-farbe", taken), group, light: "#3b82f6", dark: "auto", shades: 0, tints: 0, transparencies: false };
+			const color: PaletteColor = { id, label: "New color", slug: uniqueSlug("new-color", taken), group, light: "#3b82f6", dark: "auto", shades: 0, tints: 0, transparencies: false };
 			if (last >= 0) d.colors.splice(last + 1, 0, color);
 			else d.colors.push(color);
 		});
@@ -439,7 +439,7 @@ export function ColorsTab(props: TabProps) {
 			<ColorModeCard config={config} update={update} />
 			<Section
 				title="Palette"
-				intro="Klick auf die Farbfläche öffnet den Farbwähler. Werte als Hex (#0f766e) oder OKLCH eingeben. Zeile aufklappen für Abstufungen und mehr."
+				intro="Click a swatch to open the color picker. Enter values as hex (#0f766e) or OKLCH. Expand a row for shades and more."
 				flush
 			>
 				{GROUPS.map((g) => {
@@ -450,12 +450,12 @@ export function ColorsTab(props: TabProps) {
 							<div className="dsa-cgroup__head">
 								<h4>{g.label}</h4>
 								<button type="button" className="dsa-btn dsa-btn--sm dsa-btn--ghost" onClick={() => add(g.id)} disabled={config.colors.length >= 60}>
-									+ Farbe
+									+ Color
 								</button>
 							</div>
 							{indices.length === 0 ? (
 								<p className="dsa-help" style={{ padding: "0 20px 14px" }}>
-									Eigene Zusatzfarben, z. B. für Hervorhebungen in einzelnen Blöcken.
+									Your own extra colors, e.g. for highlights in individual blocks.
 								</p>
 							) : null}
 							{indices.map((i, k) => {
@@ -498,7 +498,7 @@ export function ColorsTab(props: TabProps) {
 // Schriften
 // ===========================================================================
 
-const CATEGORY = { sans: "Serifenlos", serif: "Serif", mono: "Monospace" } as const;
+const CATEGORY = { sans: "Sans-serif", serif: "Serif", mono: "Monospace" } as const;
 
 function FontRole(props: { role: "heading" | "body"; config: DesignSystemConfig; update: Update; fonts: FontAssets }) {
 	const { role, config, update, fonts } = props;
@@ -510,15 +510,15 @@ function FontRole(props: { role: "heading" | "body"; config: DesignSystemConfig;
 	const stack = sampleStack(choice, fonts);
 	const heading = role === "heading";
 	return (
-		<Section title={heading ? "Überschriften" : "Fließtext"} intro={heading ? "Seitentitel, Überschriften und Kartentitel" : "Texte, Menüs, Buttons und Formulare"}>
+		<Section title={heading ? "Headings" : "Body text"} intro={heading ? "Page titles, headings and card titles" : "Text, menus, buttons and forms"}>
 			<div className="dsa-fontsample" style={{ fontFamily: stack }}>
 				{heading ? (
 					<>
 						<div className="dsa-fontsample__big" style={{ fontWeight: t.displayWeight, letterSpacing: `${t.letterSpacingHeading}em` }}>
-							Klare Gestaltung, die wirkt
+							Clear design that works
 						</div>
 						<div className="dsa-fontsample__text" style={{ fontWeight: t.headingWeight, fontSize: 20, color: "inherit" }}>
-							Zwischenüberschrift in Stärke {t.headingWeight}
+							Subheading in weight {t.headingWeight}
 						</div>
 					</>
 				) : (
@@ -527,36 +527,36 @@ function FontRole(props: { role: "heading" | "body"; config: DesignSystemConfig;
 							Aa Bb Cc 0123456789
 						</div>
 						<div className="dsa-fontsample__text" style={{ lineHeight: t.lineHeightBody }}>
-							Franz jagt im komplett verwahrlosten Taxi quer durch Bayern. Zwölf Boxkämpfer jagen Viktor quer über den großen Sylter Deich.
+							The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs.
 						</div>
 					</>
 				)}
 			</div>
 			<div className="dsa-grid dsa-grid--2">
-				<Field label="Herkunft" wide>
+				<Field label="Source" wide>
 					{() => (
 						<Segmented
-							label="Herkunft"
+							label="Source"
 							value={choice.source}
 							options={[
-								{ value: "template", label: "Vorlage (Inter)" },
-								{ value: "catalog", label: "Schriftkatalog" },
-								{ value: "upload", label: "Eigene Schrift" },
-								{ value: "system", label: "Systemschrift" },
+								{ value: "template", label: "Template (Inter)" },
+								{ value: "catalog", label: "Font library" },
+								{ value: "upload", label: "Custom font" },
+								{ value: "system", label: "System font" },
 							]}
 							onChange={(source) => {
 								if (source === "template") set({ source, family: "Inter", fallback: "sans" });
 								else if (source === "catalog") {
 									const f = fonts.catalog.find((x) => x.id === choice.family) ?? fonts.catalog[0];
 									if (f) set({ source, family: f.id, fallback: f.category, italic: false });
-								} else if (source === "upload") set({ source, family: families[0] ?? "Eigene Schrift", italic: false });
+								} else if (source === "upload") set({ source, family: families[0] ?? "Custom font", italic: false });
 								else set({ source, family: "System", italic: false });
 							}}
 						/>
 					)}
 				</Field>
 				{choice.source === "catalog" ? (
-					<Field label="Schrift" help={catalogFont ? `${CATEGORY[catalogFont.category]} · selbst gehostet, ohne Google` : undefined}>
+					<Field label="Font" help={catalogFont ? `${CATEGORY[catalogFont.category]} · self-hosted, no Google` : undefined}>
 						{(id) => (
 							<Select
 								id={id}
@@ -569,15 +569,15 @@ function FontRole(props: { role: "heading" | "body"; config: DesignSystemConfig;
 				) : null}
 				{choice.source === "upload" ? (
 					families.length ? (
-						<Field label="Schrift">
+						<Field label="Font">
 							{(id) => <Select id={id} value={choice.family} options={families.map((f) => ({ value: f, label: f }))} onChange={(family) => set({ family })} />}
 						</Field>
 					) : (
-						<p className="dsa-help dsa-field--wide">Noch keine eigene Schrift vorhanden – unten unter „Eigene Schriften“ eine WOFF2-Datei hochladen.</p>
+						<p className="dsa-help dsa-field--wide">No custom font yet – upload a WOFF2 file below under “Custom fonts”.</p>
 					)
 				) : null}
 				{choice.source === "system" ? (
-					<Field label="Art" help="Es wird keine Datei geladen.">
+					<Field label="Type" help="No file is loaded.">
 						{(id) => (
 							<Select
 								id={id}
@@ -590,8 +590,8 @@ function FontRole(props: { role: "heading" | "body"; config: DesignSystemConfig;
 				) : null}
 				{heading ? (
 					<>
-						<Field label="Stärke Seitentitel (H1)">{(id) => <Select id={id} value={t.displayWeight} options={WEIGHTS} onChange={(n) => update((d) => (d.typography.displayWeight = n))} />}</Field>
-						<Field label="Stärke Überschriften (H2–H6)">{(id) => <Select id={id} value={t.headingWeight} options={WEIGHTS} onChange={(n) => update((d) => (d.typography.headingWeight = n))} />}</Field>
+						<Field label="Page title weight (H1)">{(id) => <Select id={id} value={t.displayWeight} options={WEIGHTS} onChange={(n) => update((d) => (d.typography.displayWeight = n))} />}</Field>
+						<Field label="Heading weight (H2–H6)">{(id) => <Select id={id} value={t.headingWeight} options={WEIGHTS} onChange={(n) => update((d) => (d.typography.headingWeight = n))} />}</Field>
 					</>
 				) : null}
 			</div>
@@ -599,20 +599,20 @@ function FontRole(props: { role: "heading" | "body"; config: DesignSystemConfig;
 				<div className="dsa-grid">
 					{heading ? (
 						<>
-							<Field label="Zeilenhöhe">
+							<Field label="Line height">
 								{(id) => <NumberInput id={id} value={t.lineHeightHeading} min={0.8} max={2.5} step={0.05} onChange={(n) => update((d) => (d.typography.lineHeightHeading = n))} />}
 							</Field>
-							<Field label="Buchstabenabstand" help="negativ = enger">
+							<Field label="Letter spacing" help="negative = tighter">
 								{(id) => <NumberInput id={id} value={t.letterSpacingHeading} min={-0.1} max={0.2} step={0.005} unit="em" onChange={(n) => update((d) => (d.typography.letterSpacingHeading = n))} />}
 							</Field>
 						</>
 					) : (
-						<Field label="Zeilenhöhe">
+						<Field label="Line height">
 							{(id) => <NumberInput id={id} value={t.lineHeightBody} min={1} max={2.5} step={0.05} onChange={(n) => update((d) => (d.typography.lineHeightBody = n))} />}
 						</Field>
 					)}
 					{choice.source === "catalog" || choice.source === "upload" ? (
-						<Field label="Ersatzschrift" help="Sichtbar, bis die Schrift geladen ist.">
+						<Field label="Fallback font" help="Shown until the font has loaded.">
 							{(id) => (
 								<Select
 									id={id}
@@ -628,8 +628,8 @@ function FontRole(props: { role: "heading" | "body"; config: DesignSystemConfig;
 							<Toggle
 								checked={choice.italic}
 								onChange={(italic) => set({ italic })}
-								label="Kursiv-Schnitt laden"
-								help={catalogFont?.italic ? "Nur nötig, wenn Texte kursiv gesetzt sind." : "Für diese Schrift nicht verfügbar."}
+								label="Load italic style"
+								help={catalogFont?.italic ? "Only needed if you use italic text." : "Not available for this font."}
 							/>
 						</div>
 					) : null}
@@ -655,20 +655,20 @@ function UploadFonts(props: { fonts: FontAssets; onUpload: (file: File, meta: { 
 		setBusy(false);
 		if (error) setMsg({ kind: "error", text: error });
 		else {
-			setMsg({ kind: "ok", text: `„${family}“ hochgeladen – jetzt oben unter „Eigene Schrift“ auswählen.` });
+			setMsg({ kind: "ok", text: `“${family}” uploaded – now select it above under “Custom font”.` });
 			setFile(null);
 			if (inputRef.current) inputRef.current.value = "";
 		}
 	};
 	return (
-		<Section title="Eigene Schriften" intro="WOFF2-Datei hochladen (max. 2 MB). Bitte die Lizenz der Schrift beachten. Die Datei wird von der eigenen Domain ausgeliefert.">
+		<Section title="Custom fonts" intro="Upload a WOFF2 file (max. 2 MB). Please respect the font license. The file is served from your own domain.">
 			{msg ? (
 				<div className={`dsa-msg dsa-msg--${msg.kind}`} style={{ marginBottom: 12 }}>
 					{msg.text}
 				</div>
 			) : null}
 			<div className="dsa-upload">
-				<Field label="Datei (.woff2)">
+				<Field label="File (.woff2)">
 					{(id) => (
 						<input
 							ref={inputRef}
@@ -687,18 +687,18 @@ function UploadFonts(props: { fonts: FontAssets; onUpload: (file: File, meta: { 
 						/>
 					)}
 				</Field>
-				<Field label="Name der Schrift">{(id) => <input id={id} className="dsa-input" value={family} maxLength={60} onChange={(e) => setFamily(e.target.value)} />}</Field>
-				<Field label="Stärke" help="z. B. 400 oder 100-900 (variabel)">
+				<Field label="Font name">{(id) => <input id={id} className="dsa-input" value={family} maxLength={60} onChange={(e) => setFamily(e.target.value)} />}</Field>
+				<Field label="Weight" help="e.g. 400 or 100-900 (variable)">
 					{(id) => <input id={id} className="dsa-input dsa-mono" value={weight} onChange={(e) => setWeight(e.target.value)} />}
 				</Field>
-				<Field label="Stil">
+				<Field label="Style">
 					{(id) => (
 						<Select
 							id={id}
 							value={style}
 							options={[
 								{ value: "normal", label: "Normal" },
-								{ value: "italic", label: "Kursiv" },
+								{ value: "italic", label: "Italic" },
 							]}
 							onChange={setStyle}
 						/>
@@ -706,7 +706,7 @@ function UploadFonts(props: { fonts: FontAssets; onUpload: (file: File, meta: { 
 				</Field>
 				<div>
 					<button type="button" className="dsa-btn dsa-btn--primary" disabled={!file || !family.trim() || busy} onClick={submit}>
-						{busy ? "Lädt hoch …" : "Hochladen"}
+						{busy ? "Uploading …" : "Upload"}
 					</button>
 				</div>
 			</div>
@@ -717,19 +717,19 @@ function UploadFonts(props: { fonts: FontAssets; onUpload: (file: File, meta: { 
 							<span>
 								<strong style={{ fontFamily: `"${u.family}"` }}>{u.family}</strong>{" "}
 								<span className="dsa-help" style={{ display: "inline" }}>
-									{Array.isArray(u.weight) ? u.weight.join("–") : u.weight} · {u.style === "italic" ? "kursiv" : "normal"} · {Math.round(u.size / 1024)} KB
+									{Array.isArray(u.weight) ? u.weight.join("–") : u.weight} · {u.style === "italic" ? "italic" : "normal"} · {Math.round(u.size / 1024)} KB
 								</span>
 							</span>
 							<button
 								type="button"
 								className="dsa-btn dsa-btn--sm dsa-btn--danger"
 								onClick={async () => {
-									if (!window.confirm(`Schriftdatei „${u.family}“ (${u.style}) löschen?`)) return;
+									if (!window.confirm(`Delete font file “${u.family}” (${u.style})?`)) return;
 									const error = await props.onDelete(u);
-									setMsg(error ? { kind: "error", text: error } : { kind: "ok", text: "Schriftdatei gelöscht." });
+									setMsg(error ? { kind: "error", text: error } : { kind: "ok", text: "Font file deleted." });
 								}}
 							>
-								Löschen
+								Delete
 							</button>
 						</li>
 					))}
@@ -754,21 +754,21 @@ export function FontsTab(props: TabProps & { onUpload: Parameters<typeof UploadF
 // ===========================================================================
 
 const RATIOS = [
-	{ value: 1.067, label: "1,067 · Kleine Sekunde" },
-	{ value: 1.125, label: "1,125 · Große Sekunde" },
-	{ value: 1.2, label: "1,2 · Kleine Terz" },
-	{ value: 1.25, label: "1,25 · Große Terz" },
-	{ value: 1.333, label: "1,333 · Quarte" },
-	{ value: 1.414, label: "1,414 · Tritonus" },
-	{ value: 1.5, label: "1,5 · Quinte" },
-	{ value: 1.618, label: "1,618 · Goldener Schnitt" },
+	{ value: 1.067, label: "1.067 · Minor Second" },
+	{ value: 1.125, label: "1.125 · Major Second" },
+	{ value: 1.2, label: "1.2 · Minor Third" },
+	{ value: 1.25, label: "1.25 · Major Third" },
+	{ value: 1.333, label: "1.333 · Perfect Fourth" },
+	{ value: 1.414, label: "1.414 · Augmented Fourth" },
+	{ value: 1.5, label: "1.5 · Perfect Fifth" },
+	{ value: 1.618, label: "1.618 · Golden Ratio" },
 ];
 
 function RatioInput(props: { id: string; value: number; onChange: (v: number) => void }) {
 	const preset = RATIOS.some((r) => r.value === props.value);
 	return (
 		<div className="dsa-stack" style={{ gap: 6 }}>
-			<Select id={props.id} value={preset ? props.value : 0} options={[...RATIOS, { value: 0, label: "Eigener Wert …" }]} onChange={(n) => n && props.onChange(n)} />
+			<Select id={props.id} value={preset ? props.value : 0} options={[...RATIOS, { value: 0, label: "Custom value …" }]} onChange={(n) => n && props.onChange(n)} />
 			{!preset ? <NumberInput value={props.value} min={1} max={2} step={0.001} onChange={props.onChange} /> : null}
 		</div>
 	);
@@ -797,29 +797,29 @@ function ScaleEditor(props: {
 	const s = props.scale;
 	const set = props.onChange;
 	const largest = Math.max(1, ...props.steps.map((x) => Math.max(x.min, x.max)));
-	const what = props.kind === "text" ? "Schriftgröße" : "Abstand";
+	const what = props.kind === "text" ? "font size" : "spacing";
 	return (
 		<div className="dsa-scale">
 			<div className="dsa-scale__settings">
-				<h4>Handy</h4>
-				<Field label={`Grund-${what} (m)`}>{(id) => <NumberInput id={id} value={s.minBase} min={4} max={64} step={0.5} unit="px" onChange={(n) => set((x) => (x.minBase = n))} />}</Field>
-				<Field label="Größensprung je Stufe">{(id) => <RatioInput id={id} value={s.minRatio} onChange={(n) => set((x) => (x.minRatio = n))} />}</Field>
+				<h4>Mobile</h4>
+				<Field label={`Base ${what} (m)`}>{(id) => <NumberInput id={id} value={s.minBase} min={4} max={64} step={0.5} unit="px" onChange={(n) => set((x) => (x.minBase = n))} />}</Field>
+				<Field label="Scale ratio per step">{(id) => <RatioInput id={id} value={s.minRatio} onChange={(n) => set((x) => (x.minRatio = n))} />}</Field>
 				<h4>Desktop</h4>
-				<Field label={`Grund-${what} (m)`}>{(id) => <NumberInput id={id} value={s.maxBase} min={4} max={96} step={0.5} unit="px" onChange={(n) => set((x) => (x.maxBase = n))} />}</Field>
-				<Field label="Größensprung je Stufe">{(id) => <RatioInput id={id} value={s.maxRatio} onChange={(n) => set((x) => (x.maxRatio = n))} />}</Field>
-				<More label="Erweitert">
+				<Field label={`Base ${what} (m)`}>{(id) => <NumberInput id={id} value={s.maxBase} min={4} max={96} step={0.5} unit="px" onChange={(n) => set((x) => (x.maxBase = n))} />}</Field>
+				<Field label="Scale ratio per step">{(id) => <RatioInput id={id} value={s.maxRatio} onChange={(n) => set((x) => (x.maxRatio = n))} />}</Field>
+				<More label="Advanced">
 					<div className="dsa-stack">
-						<Field label="Wachsen ab Bildschirmbreite" help="Darunter gelten die Handy-Werte.">
+						<Field label="Start growing at screen width" help="Below this, the mobile values apply.">
 							{(id) => <NumberInput id={id} value={s.minViewport} min={240} max={1200} step={10} unit="px" onChange={(n) => set((x) => (x.minViewport = Math.round(n)))} />}
 						</Field>
-						<Field label="… bis Bildschirmbreite" help="Darüber gelten die Desktop-Werte." error={issueAt(props.issues, `${props.issuesPrefix}.maxViewport`)}>
+						<Field label="… up to screen width" help="Above this, the desktop values apply." error={issueAt(props.issues, `${props.issuesPrefix}.maxViewport`)}>
 							{(id) => <NumberInput id={id} value={s.maxViewport} min={600} max={2560} step={10} unit="px" onChange={(n) => set((x) => (x.maxViewport = Math.round(n)))} />}
 						</Field>
 						<Toggle
 							checked={s.fixSmallSteps}
 							onChange={(on) => set((x) => (x.fixSmallSteps = on))}
-							label="Kleine Stufen mitwachsen lassen"
-							help="Verhindert, dass kleine Stufen auf dem Desktop kleiner sind als auf dem Handy."
+							label="Let small steps grow too"
+							help="Prevents small steps from being smaller on desktop than on mobile."
 						/>
 					</div>
 				</More>
@@ -827,9 +827,9 @@ function ScaleEditor(props: {
 			<div className="dsa-scale__list">
 				<div className="dsa-scale__add">
 					<button type="button" className="dsa-btn dsa-btn--sm dsa-btn--ghost" disabled={s.stepsBelow >= 6} onClick={() => set((x) => (x.stepsBelow += 1))}>
-						+ kleinere Stufe
+						+ smaller step
 					</button>
-					<button type="button" className="dsa-btn dsa-btn--sm dsa-btn--ghost" disabled={s.stepsBelow <= 0} onClick={() => set((x) => (x.stepsBelow -= 1))} aria-label="Kleinste Stufe entfernen">
+					<button type="button" className="dsa-btn dsa-btn--sm dsa-btn--ghost" disabled={s.stepsBelow <= 0} onClick={() => set((x) => (x.stepsBelow -= 1))} aria-label="Remove smallest step">
 						−
 					</button>
 				</div>
@@ -839,7 +839,7 @@ function ScaleEditor(props: {
 					return (
 						<div key={st.step} className={`dsa-step${isBase ? " dsa-step--base" : ""}${st.min > st.max ? " dsa-step--warn" : ""}`}>
 							<code title={st.value}>--{props.prefix + st.name}</code>
-							<span className="dsa-step__px" title="Handy / Desktop">
+							<span className="dsa-step__px" title="Mobile / Desktop">
 								<span>{st.min} px</span>
 								<b>{st.max} px</b>
 							</span>
@@ -848,7 +848,7 @@ function ScaleEditor(props: {
 									className="dsa-sample"
 									style={{ fontSize: Math.min(st.max, 96), fontFamily: small ? props.sampleFont.body : props.sampleFont.heading, fontWeight: small ? 400 : props.sampleFont.weight }}
 								>
-									Schriftbeispiel
+									Sample text
 								</span>
 							) : (
 								<span className="dsa-bars" aria-hidden>
@@ -861,9 +861,9 @@ function ScaleEditor(props: {
 				})}
 				<div className="dsa-scale__add" style={{ borderTop: "1px solid var(--dsa-line)" }}>
 					<button type="button" className="dsa-btn dsa-btn--sm dsa-btn--ghost" disabled={s.stepsAbove >= 8} onClick={() => set((x) => (x.stepsAbove += 1))}>
-						+ größere Stufe
+						+ larger step
 					</button>
-					<button type="button" className="dsa-btn dsa-btn--sm dsa-btn--ghost" disabled={s.stepsAbove <= 0} onClick={() => set((x) => (x.stepsAbove -= 1))} aria-label="Größte Stufe entfernen">
+					<button type="button" className="dsa-btn dsa-btn--sm dsa-btn--ghost" disabled={s.stepsAbove <= 0} onClick={() => set((x) => (x.stepsAbove -= 1))} aria-label="Remove largest step">
 						−
 					</button>
 				</div>
@@ -882,10 +882,10 @@ export function TypeTab({ config, update, issues, generated, fonts }: TabProps) 
 				boxed
 				checked={t.applyToTemplate}
 				onChange={(on) => update((d) => (d.typography.applyToTemplate = on))}
-				label="Schriftgrößen auf die Website anwenden"
-				help="An: Fließtext, Überschriften und Seitentitel nutzen diese Skala. Aus: Die Größen stehen nur als Variablen (--text-m …) für eigene Blöcke bereit."
+				label="Apply font sizes to the website"
+				help="On: body text, headings and page titles use this scale. Off: the sizes are only available as variables (--text-m …) for your own blocks."
 			/>
-			<Section title="Schriftgrößen" intro="Jede Stufe wächst fließend vom Handy- bis zum Desktop-Wert – ganz ohne Breakpoints." flush>
+			<Section title="Font sizes" intro="Each step grows smoothly from the mobile to the desktop value – no breakpoints needed." flush>
 				<ScaleEditor
 					kind="text"
 					scale={t.scale}
@@ -897,7 +897,7 @@ export function TypeTab({ config, update, issues, generated, fonts }: TabProps) 
 					sampleFont={{ heading: sampleStack(t.heading, fonts), body: sampleStack(t.body, fonts), weight: t.headingWeight }}
 				/>
 			</Section>
-			<Section title="Überschriften" intro="Welche Größe bekommt welche Überschrift?">
+			<Section title="Headings" intro="Which size should each heading get?">
 				<div className="dsa-hmap">
 					{(["h1", "h2", "h3", "h4", "h5", "h6"] as const).map((h) => {
 						const err = issueAt(issues, `typography.headingMap.${h}`);
@@ -906,7 +906,7 @@ export function TypeTab({ config, update, issues, generated, fonts }: TabProps) 
 								<b>{h.toUpperCase()}</b>
 								<Select
 									value={t.headingMap[h]}
-									options={stepOptions.some((o) => o.value === t.headingMap[h]) ? stepOptions : [{ value: t.headingMap[h], label: `${t.headingMap[h]} (fehlt)` }, ...stepOptions]}
+									options={stepOptions.some((o) => o.value === t.headingMap[h]) ? stepOptions : [{ value: t.headingMap[h], label: `${t.headingMap[h]} (missing)` }, ...stepOptions]}
 									onChange={(v) => update((d) => (d.typography.headingMap[h] = v))}
 								/>
 								{err ? <span className="dsa-error">{err}</span> : null}
@@ -926,10 +926,10 @@ export function SpacingTab({ config, update, issues, generated }: TabProps) {
 	const stepOptions = steps.map((s) => ({ value: s.step, label: stepLabel(s) }));
 	const shortOptions = steps.map((s) => ({ value: s.step, label: s.step }));
 	const sectionOptions = [
-		...sp.pairs.filter(([a, b]) => names.includes(a) && names.includes(b)).map(([a, b]) => ({ value: `${a}-${b}`, label: `Paar ${a} → ${b}` })),
+		...sp.pairs.filter(([a, b]) => names.includes(a) && names.includes(b)).map(([a, b]) => ({ value: `${a}-${b}`, label: `Pair ${a} → ${b}` })),
 		...stepOptions,
 	];
-	if (!sectionOptions.some((o) => o.value === sp.sectionSpace)) sectionOptions.unshift({ value: sp.sectionSpace, label: `${sp.sectionSpace} (fehlt)` });
+	if (!sectionOptions.some((o) => o.value === sp.sectionSpace)) sectionOptions.unshift({ value: sp.sectionSpace, label: `${sp.sectionSpace} (missing)` });
 	const p = config.variablePrefix;
 	return (
 		<>
@@ -937,28 +937,28 @@ export function SpacingTab({ config, update, issues, generated }: TabProps) {
 				boxed
 				checked={sp.applyToTemplate}
 				onChange={(on) => update((d) => (d.spacing.applyToTemplate = on))}
-				label="Abstände auf die Website anwenden"
-				help="An: Abstände der Vorlage, Sektionsabstand und Seitenrand folgen der Skala. Aus: Die Abstände stehen nur als Variablen (--space-m …) bereit."
+				label="Apply spacing to the website"
+				help="On: the template spacing, section spacing and page margin follow the scale. Off: the spacing values are only available as variables (--space-m …)."
 			/>
-			<Section title="Abstände" intro="Für Innen- und Außenabstände. Jede Stufe wächst fließend vom Handy- bis zum Desktop-Wert." flush>
+			<Section title="Spacing" intro="For padding and margins. Each step grows smoothly from the mobile to the desktop value." flush>
 				<ScaleEditor kind="space" scale={sp.scale} steps={steps} prefix={p} issuesPrefix="spacing.scale" issues={issues} onChange={(fn) => update((d) => fn(d.spacing.scale))} />
 			</Section>
-			<Section title="Seitenlayout">
+			<Section title="Page layout">
 				<div className="dsa-grid dsa-grid--2">
-					<Field label="Abstand zwischen Sektionen" help="Oben und unten jeder Sektion" error={issueAt(issues, "spacing.sectionSpace")}>
+					<Field label="Space between sections" help="Above and below each section" error={issueAt(issues, "spacing.sectionSpace")}>
 						{(id) => <Select id={id} value={sp.sectionSpace} options={sectionOptions} onChange={(v) => update((d) => (d.spacing.sectionSpace = v))} />}
 					</Field>
-					<Field label="Seitenrand" help="Abstand vom Bildschirmrand zum Inhalt" error={issueAt(issues, "spacing.pagePadding")}>
+					<Field label="Page margin" help="Space between the screen edge and the content" error={issueAt(issues, "spacing.pagePadding")}>
 						{(id) => <Select id={id} value={sp.pagePadding} options={stepOptions} onChange={(v) => update((d) => (d.spacing.pagePadding = v))} />}
 					</Field>
-					<Field label="Maximale Inhaltsbreite" help="Vorlage: 1200 px · gilt immer">
+					<Field label="Maximum content width" help="Template: 1200 px · always applies">
 						{(id) => <NumberInput id={id} value={sp.containerWidth} min={640} max={2400} step={10} unit="px" onChange={(n) => update((d) => (d.spacing.containerWidth = Math.round(n)))} />}
 					</Field>
 				</div>
 			</Section>
 			<Section
-				title="Abstands-Paare"
-				intro="Ein Paar wächst stärker: von der ersten Stufe auf dem Handy zur zweiten auf dem Desktop."
+				title="Spacing pairs"
+				intro="A pair grows more: from the first step on mobile to the second on desktop."
 				actions={
 					<button
 						type="button"
@@ -966,11 +966,11 @@ export function SpacingTab({ config, update, issues, generated }: TabProps) {
 						disabled={sp.pairs.length >= 12 || names.length < 2}
 						onClick={() => update((d) => d.spacing.pairs.push([names[Math.max(0, names.indexOf("m"))], names[Math.min(names.length - 1, names.indexOf("m") + 2)]]))}
 					>
-						+ Paar
+						+ Pair
 					</button>
 				}
 			>
-				{sp.pairs.length === 0 ? <p className="dsa-help">Noch keine Paare.</p> : null}
+				{sp.pairs.length === 0 ? <p className="dsa-help">No pairs yet.</p> : null}
 				<div className="dsa-pairs">
 					{sp.pairs.map(([a, b], i) => (
 						<div key={i} className="dsa-pair">
@@ -980,7 +980,7 @@ export function SpacingTab({ config, update, issues, generated }: TabProps) {
 							<code>
 								--{p}space-{a}-{b}
 							</code>
-							<button type="button" className="dsa-btn dsa-btn--icon dsa-btn--ghost" aria-label="Paar entfernen" onClick={() => update((d) => d.spacing.pairs.splice(i, 1))}>
+							<button type="button" className="dsa-btn dsa-btn--icon dsa-btn--ghost" aria-label="Remove pair" onClick={() => update((d) => d.spacing.pairs.splice(i, 1))}>
 								×
 							</button>
 						</div>
@@ -1010,8 +1010,8 @@ function LengthOrStep(props: { label: string; value: number | string; steps: Sca
 						label={props.label}
 						value={isStep ? "step" : "px"}
 						options={[
-							{ value: "px", label: "Fester Wert" },
-							{ value: "step", label: "Aus Abstands-Skala" },
+							{ value: "px", label: "Fixed value" },
+							{ value: "step", label: "From spacing scale" },
 						]}
 						onChange={(m) => props.onChange(m === "px" ? 12 : "s")}
 					/>
@@ -1022,11 +1022,11 @@ function LengthOrStep(props: { label: string; value: number | string; steps: Sca
 }
 
 const BTN_RADII: Array<{ value: string; label: string; px?: number }> = [
-	{ value: "0", label: "Eckig", px: 0 },
-	{ value: "4", label: "Leicht", px: 4 },
-	{ value: "10", label: "Rund", px: 10 },
-	{ value: "pill", label: "Pille" },
-	{ value: "custom", label: "Eigener" },
+	{ value: "0", label: "Square", px: 0 },
+	{ value: "4", label: "Slight", px: 4 },
+	{ value: "10", label: "Round", px: 10 },
+	{ value: "pill", label: "Pill" },
+	{ value: "custom", label: "Custom" },
 ];
 
 export function ButtonsTab(props: TabProps) {
@@ -1036,13 +1036,13 @@ export function ButtonsTab(props: TabProps) {
 	const radiusMode = b.radius === "pill" ? "pill" : BTN_RADII.some((r) => r.px === b.radius) ? String(b.radius) : "custom";
 	return (
 		<>
-			<Section title="Buttons" intro="Gilt für alle Buttons der Website – auch im Formular und im Cookie-Banner.">
+			<Section title="Buttons" intro="Applies to all buttons on the website – including in forms and the cookie banner.">
 				<div className="dsa-grid dsa-grid--2">
-					<Field label="Ecken" wide>
+					<Field label="Corners" wide>
 						{(id) => (
 							<div className="dsa-row">
 								<Segmented
-									label="Ecken"
+									label="Corners"
 									value={radiusMode}
 									options={BTN_RADII.map((r) => ({ value: r.value, label: r.label }))}
 									onChange={(m) => update((d) => (d.buttons.radius = m === "pill" ? "pill" : m === "custom" ? (typeof d.buttons.radius === "number" ? d.buttons.radius : 6) : Number(m)))}
@@ -1053,70 +1053,70 @@ export function ButtonsTab(props: TabProps) {
 							</div>
 						)}
 					</Field>
-					<Field label="Haupt-Button">
+					<Field label="Main button">
 						{() => (
 							<Segmented
-								label="Haupt-Button"
+								label="Main button"
 								full
 								value={b.primaryStyle}
 								options={[
-									{ value: "filled", label: "Gefüllt" },
-									{ value: "outline", label: "Nur Rahmen" },
+									{ value: "filled", label: "Filled" },
+									{ value: "outline", label: "Outline only" },
 								]}
 								onChange={(v) => update((d) => (d.buttons.primaryStyle = v))}
 							/>
 						)}
 					</Field>
-					<Field label="Zweiter Button">
+					<Field label="Second button">
 						{() => (
 							<Segmented
-								label="Zweiter Button"
+								label="Second button"
 								full
 								value={b.secondaryStyle}
 								options={[
-									{ value: "filled", label: "Gefüllt" },
-									{ value: "outline", label: "Nur Rahmen" },
+									{ value: "filled", label: "Filled" },
+									{ value: "outline", label: "Outline only" },
 								]}
 								onChange={(v) => update((d) => (d.buttons.secondaryStyle = v))}
 							/>
 						)}
 					</Field>
-					<Field label="Beim Überfahren">
+					<Field label="On hover">
 						{() => (
 							<Segmented
-								label="Beim Überfahren"
+								label="On hover"
 								full
 								value={b.hover}
 								options={[
-									{ value: "color", label: "Farbe" },
-									{ value: "lift", label: "Anheben" },
-									{ value: "none", label: "Nichts" },
+									{ value: "color", label: "Color" },
+									{ value: "lift", label: "Lift" },
+									{ value: "none", label: "None" },
 								]}
 								onChange={(v) => update((d) => (d.buttons.hover = v))}
 							/>
 						)}
 					</Field>
-					<Field label="Schriftstärke">{(id) => <Select id={id} value={b.fontWeight} options={WEIGHTS} onChange={(n) => update((d) => (d.buttons.fontWeight = n))} />}</Field>
+					<Field label="Font weight">{(id) => <Select id={id} value={b.fontWeight} options={WEIGHTS} onChange={(n) => update((d) => (d.buttons.fontWeight = n))} />}</Field>
 					<div className="dsa-field dsa-field--wide">
-						<Toggle checked={b.uppercase} onChange={(on) => update((d) => (d.buttons.uppercase = on))} label="Großbuchstaben" help="Button-Texte in VERSALIEN" />
+						<Toggle checked={b.uppercase} onChange={(on) => update((d) => (d.buttons.uppercase = on))} label="Uppercase" help="Button text in CAPITALS" />
 					</div>
 				</div>
-				<More label="Größe und Buchstabenabstand">
+				<More label="Size and letter spacing">
 					<div className="dsa-grid dsa-grid--2">
-						<LengthOrStep label="Innenabstand oben/unten" value={b.paddingY} steps={steps} onChange={(v) => update((d) => (d.buttons.paddingY = v))} help="Vorlage: 8 px" />
-						<LengthOrStep label="Innenabstand links/rechts" value={b.paddingX} steps={steps} onChange={(v) => update((d) => (d.buttons.paddingX = v))} help="Vorlage: 20 px" />
-						<Field label="Buchstabenabstand">
+						<LengthOrStep label="Padding top/bottom" value={b.paddingY} steps={steps} onChange={(v) => update((d) => (d.buttons.paddingY = v))} help="Template: 8 px" />
+						<LengthOrStep label="Padding left/right" value={b.paddingX} steps={steps} onChange={(v) => update((d) => (d.buttons.paddingX = v))} help="Template: 20 px" />
+						<Field label="Letter spacing">
 							{(id) => <NumberInput id={id} value={b.letterSpacing} min={-0.05} max={0.3} step={0.01} unit="em" onChange={(n) => update((d) => (d.buttons.letterSpacing = n))} />}
 						</Field>
 					</div>
 				</More>
 			</Section>
-			<Section title="Formulare">
+			<Section title="Forms">
 				<Toggle
 					checked={config.output.formStyles}
 					onChange={(on) => update((d) => (d.output.formStyles = on))}
-					label="Formulare passend gestalten"
-					help="Eingabefelder und Absende-Button des Kontaktformulars übernehmen Farben, Rundungen und Button-Stil von hier. Aus: Browser-Standardfelder wie in der Vorlage."
+					label="Style forms to match"
+					help="Input fields and the submit button of the contact form use the colors, corners and button style set here. Off: default browser fields, as in the template."
 				/>
 			</Section>
 		</>
@@ -1136,23 +1136,23 @@ function ColorPick(p: { config: DesignSystemConfig; id: string; value: string; o
 export function LinksTab({ config, update, issues }: TabProps) {
 	const l = config.links;
 	return (
-		<Section title="Links im Text" intro="Gilt für Links in Beiträgen und Seiten. Navigation und Buttons sind nicht betroffen.">
+		<Section title="Links in text" intro="Applies to links in posts and pages. Navigation and buttons are not affected.">
 			<div className="dsa-grid dsa-grid--2">
-				<Field label="Farbe" error={issueAt(issues, "links.color")}>
+				<Field label="Color" error={issueAt(issues, "links.color")}>
 					{(id) => <ColorPick config={config} id={id} value={l.color} onChange={(v) => update((d) => (d.links.color = v))} />}
 				</Field>
-				<Field label="Farbe beim Überfahren" error={issueAt(issues, "links.hoverColor")}>
+				<Field label="Hover color" error={issueAt(issues, "links.hoverColor")}>
 					{(id) => <ColorPick config={config} id={id} value={l.hoverColor} onChange={(v) => update((d) => (d.links.hoverColor = v))} />}
 				</Field>
-				<Field label="Unterstreichung" wide>
+				<Field label="Underline" wide>
 					{() => (
 						<Segmented
-							label="Unterstreichung"
+							label="Underline"
 							value={l.underline}
 							options={[
-								{ value: "always", label: "Immer" },
-								{ value: "hover", label: "Beim Überfahren" },
-								{ value: "never", label: "Nie" },
+								{ value: "always", label: "Always" },
+								{ value: "hover", label: "On hover" },
+								{ value: "never", label: "Never" },
 							]}
 							onChange={(v) => update((d) => (d.links.underline = v))}
 						/>
@@ -1161,13 +1161,13 @@ export function LinksTab({ config, update, issues }: TabProps) {
 			</div>
 			{l.underline === "never" ? (
 				<p className="dsa-msg dsa-msg--warn" style={{ marginTop: 14 }}>
-					Ohne Unterstreichung sind Links nur an der Farbe erkennbar – achte auf deutlichen Unterschied zur Textfarbe.
+					Without an underline, links can only be recognized by their color – make sure it clearly stands out from the text color.
 				</p>
 			) : null}
-			<More label="Linie anpassen">
+			<More label="Adjust line">
 				<div className="dsa-grid">
-					<Field label="Linienstärke">{(id) => <NumberInput id={id} value={l.thickness} min={0.5} max={6} step={0.5} unit="px" onChange={(n) => update((d) => (d.links.thickness = n))} />}</Field>
-					<Field label="Abstand zur Schrift">{(id) => <NumberInput id={id} value={l.offset} min={0} max={0.6} step={0.05} unit="em" onChange={(n) => update((d) => (d.links.offset = n))} />}</Field>
+					<Field label="Line thickness">{(id) => <NumberInput id={id} value={l.thickness} min={0.5} max={6} step={0.5} unit="px" onChange={(n) => update((d) => (d.links.thickness = n))} />}</Field>
+					<Field label="Distance from text">{(id) => <NumberInput id={id} value={l.offset} min={0} max={0.6} step={0.05} unit="em" onChange={(n) => update((d) => (d.links.offset = n))} />}</Field>
 				</div>
 			</More>
 		</Section>
@@ -1178,12 +1178,12 @@ type Radius = "none" | "sm" | "md" | "lg" | number;
 
 function RadiusTiles(props: { label: string; value: Radius | "concentric"; allowConcentric?: boolean; onChange: (v: Radius | "concentric") => void }) {
 	const tiles: Array<{ value: string; label: string; r: number | null }> = [
-		{ value: "none", label: "Eckig", r: 0 },
-		{ value: "sm", label: "Klein", r: 6 },
-		{ value: "md", label: "Mittel", r: 12 },
-		{ value: "lg", label: "Groß", r: 18 },
-		...(props.allowConcentric ? [{ value: "concentric", label: "Passend", r: null }] : []),
-		{ value: "px", label: "Eigener", r: typeof props.value === "number" ? props.value : 8 },
+		{ value: "none", label: "Square", r: 0 },
+		{ value: "sm", label: "Small", r: 6 },
+		{ value: "md", label: "Medium", r: 12 },
+		{ value: "lg", label: "Large", r: 18 },
+		...(props.allowConcentric ? [{ value: "concentric", label: "Matching", r: null }] : []),
+		{ value: "px", label: "Custom", r: typeof props.value === "number" ? props.value : 8 },
 	];
 	const mode = typeof props.value === "number" ? "px" : props.value;
 	return (
@@ -1196,7 +1196,7 @@ function RadiusTiles(props: { label: string; value: Radius | "concentric"; allow
 						role="radio"
 						aria-checked={mode === t.value}
 						className="dsa-tile"
-						title={t.value === "concentric" ? "Bildradius + Innenabstand der Karte – die Ecken laufen parallel" : undefined}
+						title={t.value === "concentric" ? "Image radius + card padding – the corners run parallel" : undefined}
 						onClick={() => props.onChange(t.value === "px" ? (typeof props.value === "number" ? props.value : 8) : (t.value as Radius | "concentric"))}
 					>
 						<i style={{ borderTopLeftRadius: t.r === null ? 20 : Math.min(t.r * 1.4, 32), borderStyle: t.r === null ? "dashed" : "solid" }} />
@@ -1212,11 +1212,11 @@ function RadiusTiles(props: { label: string; value: Radius | "concentric"; allow
 export function RadiiTab({ config, update }: TabProps) {
 	return (
 		<>
-			<Section title="Bilder" intro="Ecken von Bildern in Karten und Beiträgen. Vorlage: Mittel (12 px).">
-				<RadiusTiles label="Bilder" value={config.radii.image} onChange={(v) => update((d) => (d.radii.image = v as Radius))} />
+			<Section title="Images" intro="Corners of images in cards and posts. Template: Medium (12 px).">
+				<RadiusTiles label="Images" value={config.radii.image} onChange={(v) => update((d) => (d.radii.image = v as Radius))} />
 			</Section>
-			<Section title="Karten" intro="Ecken von Karten und Kästen. Vorlage: Groß (18 px). „Passend“ richtet die Karte am Bild aus, sodass die Ecken parallel laufen.">
-				<RadiusTiles label="Karten" value={config.radii.card} allowConcentric onChange={(v) => update((d) => (d.radii.card = v))} />
+			<Section title="Cards" intro="Corners of cards and boxes. Template: Large (18 px). “Matching” aligns the card with the image so the corners run parallel.">
+				<RadiusTiles label="Cards" value={config.radii.card} allowConcentric onChange={(v) => update((d) => (d.radii.card = v))} />
 			</Section>
 		</>
 	);

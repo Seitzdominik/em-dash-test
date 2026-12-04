@@ -44,7 +44,7 @@ type R2Like = {
 
 function bucket(): R2Like {
 	const b = (env as unknown as { MEDIA?: R2Like }).MEDIA;
-	if (!b) throw new Error("R2-Binding MEDIA fehlt (wrangler.jsonc)");
+	if (!b) throw new Error("R2 binding MEDIA is missing (wrangler.jsonc)");
 	return b;
 }
 
@@ -57,7 +57,7 @@ async function loadConfig(ctx: PluginContext): Promise<{ config: DesignSystemCon
 	if (!stored) return null;
 	const result = validateConfig(stored.value);
 	if (!result.ok) {
-		ctx.log.warn("Gespeicherte Design-System-Konfiguration ist ungültig", { issues: result.issues.slice(0, 5) });
+		ctx.log.warn("Stored design system configuration is invalid", { issues: result.issues.slice(0, 5) });
 		return null;
 	}
 	return { config: result.config, revision: stored.revision };
@@ -145,7 +145,7 @@ export function createPlugin(): ResolvedPlugin {
 					for (const role of ["heading", "body"] as const) {
 						const f = config.typography[role];
 						if (f.source === "upload" && !uploads.some((u) => u.family === f.family)) {
-							return { ok: false, error: "INVALID", issues: [{ path: `typography.${role}`, message: `Schrift „${f.family}“ ist nicht hochgeladen` }] };
+							return { ok: false, error: "INVALID", issues: [{ path: `typography.${role}`, message: `Font "${f.family}" is not uploaded` }] };
 						}
 					}
 					// CSS zuerst erzeugen: schlägt das fehl, wird nichts gespeichert.
@@ -153,8 +153,8 @@ export function createPlugin(): ResolvedPlugin {
 					try {
 						prebuilt = buildCache(config, uploads);
 					} catch (err) {
-						ctx.log.error("CSS-Erzeugung fehlgeschlagen", { error: String(err) });
-						return { ok: false, error: "INVALID", issues: [{ path: "", message: "Aus diesen Einstellungen konnte kein sicheres CSS erzeugt werden." }] };
+						ctx.log.error("CSS generation failed", { error: String(err) });
+						return { ok: false, error: "INVALID", issues: [{ path: "", message: "Could not generate safe CSS from these settings." }] };
 					}
 					const write = await ctx.kv.compareAndSet("config", input?.revision ?? null, config);
 					if (!write.applied) return { ok: false, error: "CONFLICT" };
@@ -182,7 +182,7 @@ export function createPlugin(): ResolvedPlugin {
 				request: { body: "bytes", maxBytes: MAX_FONT_BYTES + 1024 },
 				handler: async (ctx) => {
 					const meta = uploadMetaSchema.safeParse(queryParams(ctx.request));
-					if (!meta.success) return { ok: false, error: meta.error.issues[0]?.message ?? "Ungültige Angaben" };
+					if (!meta.success) return { ok: false, error: meta.error.issues[0]?.message ?? "Invalid input" };
 					const bytes = ctx.input as Uint8Array;
 					const problem = validateWoff2(meta.data, bytes);
 					if (problem) return { ok: false, error: problem };
@@ -210,17 +210,17 @@ export function createPlugin(): ResolvedPlugin {
 				methods: ["POST"],
 				handler: async (ctx) => {
 					const id = (ctx.input as { id?: string } | null)?.id ?? "";
-					if (!FONT_ID_RE.test(id)) return { ok: false, error: "Ungültige ID" };
+					if (!FONT_ID_RE.test(id)) return { ok: false, error: "Invalid ID" };
 					const uploads = await loadUploads(ctx);
 					const font = uploads.find((u) => u.id === id);
-					if (!font) return { ok: false, error: "Schrift nicht gefunden" };
+					if (!font) return { ok: false, error: "Font not found" };
 					const remaining = uploads.filter((u) => u.id !== id);
 					const loaded = await loadConfig(ctx);
 					if (loaded && !remaining.some((u) => u.family === font.family)) {
 						for (const role of ["heading", "body"] as const) {
 							const f = loaded.config.typography[role];
 							if (f.source === "upload" && f.family === font.family) {
-								return { ok: false, error: `„${font.family}“ ist noch als Schrift ausgewählt. Bitte zuerst eine andere Schrift wählen und speichern.` };
+								return { ok: false, error: `"${font.family}" is still selected as a font. Please choose a different font and save first.` };
 							}
 						}
 					}
@@ -251,7 +251,7 @@ export function createPlugin(): ResolvedPlugin {
 			},
 		},
 		admin: {
-			pages: [{ path: "/", label: "Design-System", icon: "palette" }],
+			pages: [{ path: "/", label: "Design System", icon: "palette" }],
 		},
 	});
 }

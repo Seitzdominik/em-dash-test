@@ -122,56 +122,56 @@ export function Preview(props: {
 			<div className="dsa-preview-frame" style={{ width: props.width ?? "100%" }}>
 				<div className="ds-preview" style={{ colorScheme: props.mode }} onClick={stop}>
 					<header className="pv-header frame">
-						<span className="pv-logo">Musterfirma</span>
+						<span className="pv-logo">Acme Studio</span>
 						<nav>
-							<a href="#">Leistungen</a>
-							<a href="#">Über uns</a>
+							<a href="#">Services</a>
+							<a href="#">About us</a>
 							<a href="#" className="btn btn--sm">
-								Kontakt
+								Contact
 							</a>
 						</nav>
 					</header>
 					<section className="intro frame">
-						<p className="eyebrow">Design-System</p>
-						<h1 className="intro__title">Klare Gestaltung, die wirkt</h1>
-						<p className="intro__lead">So sehen Überschriften, Fließtext und Buttons mit den aktuellen Einstellungen aus – hell und dunkel.</p>
+						<p className="eyebrow">Design System</p>
+						<h1 className="intro__title">Clear design that works</h1>
+						<p className="intro__lead">This is how headings, body text and buttons look with the current settings – light and dark.</p>
 						<div className="pv-actions">
 							<a href="#" className="btn">
-								Jetzt anfragen
+								Get in touch
 							</a>
 							<a href="#" className="btn btn--ghost">
-								Mehr erfahren
+								Learn more
 							</a>
 						</div>
 					</section>
 					<section className="section frame">
 						<div className="prose">
-							<h2>Überschrift zweiter Ebene</h2>
+							<h2>Second-level heading</h2>
 							<p>
-								Fließtext mit <a href="#">einem Link im Text</a> und genug Inhalt, um Zeilenhöhe, Schriftgröße und Lesbarkeit zu beurteilen. Gute Typografie fällt
-								nicht auf – sie macht Inhalte leicht zugänglich.
+								Body text with <a href="#">a link in the text</a> and enough content to judge line height, font size and readability. Good typography goes
+								unnoticed – it makes content easy to take in.
 							</p>
-							<h3>Dritte Ebene</h3>
-							<p>Noch ein Absatz für den Rhythmus zwischen Überschrift und Text.</p>
-							<h4>Vierte Ebene</h4>
+							<h3>Third level</h3>
+							<p>One more paragraph to show the rhythm between heading and text.</p>
+							<h4>Fourth level</h4>
 						</div>
 					</section>
 					<section className="section frame">
-						<h2 className="section-head__title">Karten mit Bild</h2>
+						<h2 className="section-head__title">Cards with images</h2>
 						<div className="pv-cards">
-							{["Projekt Alpha", "Projekt Beta"].map((t) => (
+							{["Project Alpha", "Project Beta"].map((t) => (
 								<article key={t} className="pv-card">
 									<div className="pv-card__media" />
 									<div className="pv-card__body">
 										<h3 className="pv-card__title">{t}</h3>
-										<p className="pv-card__meta">12. März · 4 Min. Lesezeit</p>
+										<p className="pv-card__meta">March 12 · 4 min read</p>
 									</div>
 								</article>
 							))}
 						</div>
 					</section>
 					<section className="section frame">
-						<h2 className="section-head__title">Formular</h2>
+						<h2 className="section-head__title">Form</h2>
 						<div className="block-form__card">
 							{/* Markup wie FormEmbed.astro des Forms-Plugins; ohne Option bleiben die Felder im Browser-Standard (wie die Vorlage). */}
 							<form className="ec-form" onSubmit={(e) => e.preventDefault()}>
@@ -180,37 +180,37 @@ export function Preview(props: {
 										<label className="ec-form-label" htmlFor="pv-name">
 											Name<span className="ec-form-required">*</span>
 										</label>
-										<input id="pv-name" className="ec-form-input" placeholder="Max Mustermann" />
+										<input id="pv-name" className="ec-form-input" placeholder="Jane Doe" />
 									</div>
 									<div className="ec-form-field ec-form-field--half">
 										<label className="ec-form-label" htmlFor="pv-mail">
-											E-Mail
+											Email
 										</label>
-										<input id="pv-mail" className="ec-form-input" type="email" placeholder="max@beispiel.de" />
+										<input id="pv-mail" className="ec-form-input" type="email" placeholder="jane@example.com" />
 									</div>
 									<div className="ec-form-field">
 										<label className="ec-form-label" htmlFor="pv-msg">
-											Nachricht
+											Message
 										</label>
 										<textarea id="pv-msg" className="ec-form-input" rows={3} />
-										<span className="ec-form-help">Wir antworten innerhalb von zwei Werktagen.</span>
+										<span className="ec-form-help">We reply within two business days.</span>
 									</div>
 									<div className="ec-form-field">
 										<label className="ec-form-checkbox-label">
-											<input type="checkbox" defaultChecked /> Ich stimme der Datenschutzerklärung zu.
+											<input type="checkbox" defaultChecked /> I agree to the privacy policy.
 										</label>
 									</div>
 								</div>
 								<div className="ec-form-nav">
 									<button type="button" className="ec-form-submit">
-										Absenden
+										Send
 									</button>
 								</div>
 							</form>
 						</div>
 					</section>
 					<section className="section frame">
-						<h2 className="section-head__title">Farben</h2>
+						<h2 className="section-head__title">Colors</h2>
 						<div className="pv-swatches">
 							{config.colors.map((c) => (
 								<div key={c.id} className="pv-swatch">
@@ -221,14 +221,14 @@ export function Preview(props: {
 						</div>
 					</section>
 					<div className="pv-cookie">
-						<strong>Cookie-Hinweis</strong>
-						<p>Wir verwenden nur notwendige Cookies. Mehr dazu in der Datenschutzerklärung.</p>
+						<strong>Cookie notice</strong>
+						<p>We only use essential cookies. Learn more in our privacy policy.</p>
 						<div className="pv-actions">
 							<button type="button" className="btn btn--sm">
-								Alle akzeptieren
+								Accept all
 							</button>
 							<button type="button" className="btn btn--sm btn--ghost">
-								Nur notwendige
+								Essential only
 							</button>
 						</div>
 					</div>
