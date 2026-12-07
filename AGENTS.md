@@ -11,7 +11,8 @@ This is an EmDash site -- a CMS built on Astro with a full admin UI.
   - Check `src/plugins/design-system/engine/` for the available variables before inventing new ones. New colours are added in the plugin palette, not in CSS.
 - Every component must work in light and dark mode.
 - No visual page builder (EmVB is intentionally not used). Page structure: `sections` blocks field (`src/components/blocks/`) and content types with fixed fields + optional `sections`.
-- Legal pages live in the `rechtliches` collection (`/rechtliches/[slug]`) with placeholders from the `stammdaten` collection (`src/utils/stammdaten.ts`).
+- Company data comes from the native plugin package `emdash-firmendaten` (admin page "Firmendaten", MCP tools `firmendaten`; see its `EINBAU.md`). Use `{undt.key}` placeholders in content and SEO fields; templates read data via `getFirmendaten(Astro)` and render rich text with `<FirmendatenText>`. Blocks: Impressum, Anschrift, Footer, Rechtslinks, Datenschutz-Baustein.
+- Legal pages live in the `rechtliches` collection (`/rechtliches/[slug]`). Old `{firma}`-style placeholders still work via `emdash-firmendaten/legacy`; the `stammdaten` collection is no longer read.
 - Full guide: `EmDash-Leitfaden.md` in the owner's EmDash folder.
 
 ## Commands

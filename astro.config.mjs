@@ -6,6 +6,7 @@ import emdash from "emdash/astro";
 import { formsPlugin } from "@emdash-cms/plugin-forms";
 import { smtpMailer } from "./src/plugins/smtp-mailer/descriptor.ts";
 import { designSystem } from "./src/plugins/design-system/descriptor.ts";
+import { firmendaten } from "emdash-firmendaten";
 import { Features } from "lightningcss";
 
 export default defineConfig({
@@ -31,7 +32,7 @@ export default defineConfig({
 		emdash({
 			database: d1({ binding: "DB", session: "auto", coalesce: true }),
 			storage: r2({ binding: "MEDIA" }),
-			plugins: [formsPlugin({ defaultSpamProtection: "honeypot" }), smtpMailer(), designSystem()],
+			plugins: [formsPlugin({ defaultSpamProtection: "honeypot" }), smtpMailer(), designSystem(), firmendaten()],
 		}),
 	],
 	fonts: [

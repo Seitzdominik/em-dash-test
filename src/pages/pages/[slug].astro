@@ -5,7 +5,7 @@ import {
 	decodeSlug,
 	getSiteSettings,
 } from "emdash";
-import { Blocks, PortableText, defineBlockComponents } from "emdash/ui";
+import { Blocks, defineBlockComponents } from "emdash/ui";
 import Hero from "../../components/blocks/Hero.astro";
 import Features from "../../components/blocks/Features.astro";
 import TextImage from "../../components/blocks/TextImage.astro";
@@ -17,6 +17,7 @@ import "../../components/blocks/blocks.css";
 import Base from "../../layouts/Base.astro";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 import "../../styles/prose.css";
+import { FirmendatenText, getFirmendaten } from "emdash-firmendaten/astro";
 
 const slug = decodeSlug(Astro.params.slug);
 
@@ -37,6 +38,8 @@ const seo = getSeoMeta(page, {
 	siteUrl: Astro.url.origin,
 	path: Astro.url.pathname.replace(/\/$/, ""),
 });
+
+const fd = await getFirmendaten(Astro);
 
 // Page builder: if the page has sections, render them full-width
 const sections = (page.data as any).sections ?? [];
@@ -68,11 +71,11 @@ const blockComponents = defineBlockComponents({
 	<article class="band page">
 		<div class="frame page__layout">
 			<header class="page__header">
-				<h1 class="page__title" {...page.edit.title}>{page.data.title}</h1>
+				<h1 class="page__title" {...page.edit.title}>{fd.heading(page.data.title)}</h1>
 			</header>
 
 			<div class="prose page__body" {...page.edit.content}>
-				<PortableText value={page.data.content} />
+				<FirmendatenText value={page.data.content} />
 			</div>
 		</div>
 	</article>

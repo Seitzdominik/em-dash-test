@@ -14,7 +14,7 @@ import { resolveBlogSiteIdentity } from "../utils/site-identity";
 import "../styles/tokens.css";
 import "../styles/theme.css";
 import CookieConsent from "../components/CookieConsent.astro";
-import StammdatenSchema from "../components/StammdatenSchema.astro";
+import { getFirmendaten } from "emdash-firmendaten/astro";
 
 interface Props {
 	title: string;
@@ -32,8 +32,8 @@ interface Props {
 }
 
 const {
-	title,
-	pageTitle,
+	title: rawTitle,
+	pageTitle: rawPageTitle,
 	description,
 	image,
 	canonical,
@@ -44,10 +44,21 @@ const {
 	author,
 	content,
 } = Astro.props;
-const [settingsResult, menuResult] = await Promise.all([
+const [settingsResult, menuResult, fd] = await Promise.all([
 	getSiteSettingsWithCacheHint(),
 	getMenuWithCacheHint("primary"),
+	getFirmendaten(Astro),
 ]);
+// Platzhalter {undt.key} in Titeln (Meta-Beschreibung und OG übernimmt der Hook des Plugins).
+const title = fd.title(rawTitle);
+const pageTitle = rawPageTitle ? fd.title(rawPageTitle) : rawPageTitle;
+// Rechtslinks aus den Firmendaten, solange dort noch keine gepflegt sind die festen Pfade.
+const legalLinks = fd.snapshot?.footer.legal.length
+	? fd.snapshot.footer.legal
+	: [
+			{ href: "/rechtliches/impressum", label: "Impressum" },
+			{ href: "/rechtliches/datenschutz", label: "Datenschutz" },
+		];
 if (Astro.cache?.enabled) {
 	Astro.cache.set(settingsResult.cacheHint);
 	Astro.cache.set(menuResult.cacheHint);
@@ -118,7 +129,6 @@ const year = new Date().getFullYear();
 		<title>{fullTitle}</title>
 		<EmDashHead page={pageCtx} />
 		<CookieConsent />
-		<StammdatenSchema />
 		<link
 			rel="alternate"
 			type="application/rss+xml"
@@ -345,10 +355,12 @@ const year = new Date().getFullYear();
 						{`© ${year} ${siteTitle}.`} Powered by{" "}
 						<a href="https://emdashcms.com">EmDash</a>
 						{" · "}
-						<a href="/rechtliches/impressum">Impressum</a>
-						{" · "}
-						<a href="/rechtliches/datenschutz">Datenschutz</a>
-						{" · "}
+						{legalLinks.map((l) => (
+							<>
+								<a href={l.href}>{l.label}</a>
+								{" · "}
+							</>
+						))}
 						<button type="button" class="cookie-settings-link" data-cc="show-preferencesModal">
 							Cookie-Einstellungen
 						</button>

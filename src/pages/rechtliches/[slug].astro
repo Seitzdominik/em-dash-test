@@ -1,9 +1,10 @@
 ---
-import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings } from "emdash";
+import { getEmDashEntry, getSeoMeta, decodeSlug, getSiteSettings, getEditMeta } from "emdash";
 import { PortableText } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
-import { getStammdaten, stammdatenValues, applyStammdaten } from "../../utils/stammdaten";
+import { getFirmendaten } from "emdash-firmendaten/astro";
+import { resolveLegacyPortableText } from "emdash-firmendaten/legacy";
 import "../../styles/prose.css";
 
 const slug = decodeSlug(Astro.params.slug);
@@ -14,8 +15,10 @@ if (!entry) return Astro.rewrite("/404");
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 
 const data = entry.data as any;
-const values = stammdatenValues(await getStammdaten());
-const content = applyStammdaten(data.content, values);
+const fd = await getFirmendaten(Astro);
+// Im Edit-Modus unverändert lassen, damit die Platzhalter im Inline-Editor bearbeitbar bleiben.
+const editing = fd.editing || !!getEditMeta(data.content);
+const content = editing ? data.content : resolveLegacyPortableText(data.content, fd);
 
 const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
 const seo = getSeoMeta(entry as any, {
@@ -42,7 +45,7 @@ const standText = stand && !isNaN(stand.getTime())
 		<div class="frame legal__layout">
 			<header class="legal__header">
 				<p class="eyebrow">Rechtliches</p>
-				<h1 class="legal__title" {...(entry as any).edit.title}>{data.title}</h1>
+				<h1 class="legal__title" {...(entry as any).edit.title}>{fd.heading(data.title)}</h1>
 				{standText && <p class="legal__stand">Stand: {standText}</p>}
 			</header>
 			<div class="prose legal__body" {...(entry as any).edit.content}>
