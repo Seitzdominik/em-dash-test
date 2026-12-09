@@ -1,0 +1,121 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"meta": {
+		"name": "Werkstatt (Zeiterfassung)",
+		"description": "Sammlungen für die Werkstatt-App: Kunden, Projekte, Tätigkeiten, Zeiteinträge. Verweise laufen über das Feld uid (vom Gerät erzeugt, offline-fähig); fehlt uid, gilt die Eintrags-ID.",
+		"author": "Seitz Dominik Visuals"
+	},
+	"collections": [
+		{
+			"slug": "kunden",
+			"label": "Kunden",
+			"labelSingular": "Kunde",
+			"icon": "users",
+			"group": "Werkstatt",
+			"supports": ["search"],
+			"admin": { "listColumns": ["ort", "aktiv"] },
+			"fields": [
+				{ "slug": "title", "label": "Name", "type": "string", "required": true, "searchable": true },
+				{ "slug": "ort", "label": "Ort", "type": "string" },
+				{ "slug": "telefon", "label": "Telefon", "type": "string" },
+				{ "slug": "notiz", "label": "Notiz", "type": "text" },
+				{ "slug": "aktiv", "label": "Aktiv", "type": "boolean", "defaultValue": true, "indexed": true },
+				{ "slug": "uid", "label": "Geräte-ID (technisch)", "type": "string", "indexed": true }
+			]
+		},
+		{
+			"slug": "projekte",
+			"label": "Projekte",
+			"labelSingular": "Projekt",
+			"icon": "folder",
+			"group": "Werkstatt",
+			"supports": ["search"],
+			"admin": { "listColumns": ["nummer", "kunde_name", "projektstatus"] },
+			"fields": [
+				{ "slug": "title", "label": "Bezeichnung", "type": "string", "required": true, "searchable": true },
+				{ "slug": "nummer", "label": "Projekt-Nr.", "type": "string", "indexed": true, "searchable": true },
+				{ "slug": "kunde", "label": "Kunde (ID)", "type": "string", "indexed": true },
+				{ "slug": "kunde_name", "label": "Kunde", "type": "string" },
+				{
+					"slug": "projektstatus",
+					"label": "Status",
+					"type": "select",
+					"defaultValue": "aktiv",
+					"indexed": true,
+					"validation": { "options": ["aktiv", "abgeschlossen"] }
+				},
+				{ "slug": "uid", "label": "Geräte-ID (technisch)", "type": "string", "indexed": true }
+			]
+		},
+		{
+			"slug": "taetigkeiten",
+			"label": "Tätigkeiten",
+			"labelSingular": "Tätigkeit",
+			"icon": "hammer",
+			"group": "Werkstatt",
+			"supports": [],
+			"admin": { "listColumns": ["reihenfolge", "aktiv"] },
+			"fields": [
+				{ "slug": "title", "label": "Name", "type": "string", "required": true },
+				{ "slug": "reihenfolge", "label": "Reihenfolge", "type": "integer", "indexed": true },
+				{ "slug": "aktiv", "label": "Aktiv", "type": "boolean", "defaultValue": true, "indexed": true }
+			]
+		},
+		{
+			"slug": "zeiteintraege",
+			"label": "Zeiteinträge",
+			"labelSingular": "Zeiteintrag",
+			"icon": "clock",
+			"group": "Werkstatt",
+			"supports": [],
+			"admin": { "listColumns": ["mitarbeiter_name", "projekt_name", "minuten", "zustand"] },
+			"fields": [
+				{ "slug": "title", "label": "Titel", "type": "string" },
+				{ "slug": "mitarbeiter_id", "label": "Mitarbeiter (ID)", "type": "string", "indexed": true },
+				{ "slug": "mitarbeiter_name", "label": "Mitarbeiter", "type": "string" },
+				{ "slug": "kunde", "label": "Kunde (ID)", "type": "string", "indexed": true },
+				{ "slug": "kunde_name", "label": "Kunde", "type": "string" },
+				{ "slug": "projekt", "label": "Projekt (ID)", "type": "string", "indexed": true },
+				{ "slug": "projekt_nr", "label": "Projekt-Nr.", "type": "string" },
+				{ "slug": "projekt_name", "label": "Projekt", "type": "string" },
+				{ "slug": "taetigkeit", "label": "Tätigkeit", "type": "string" },
+				{ "slug": "start", "label": "Start", "type": "datetime", "indexed": true },
+				{ "slug": "ende", "label": "Ende", "type": "datetime" },
+				{ "slug": "minuten", "label": "Minuten", "type": "integer" },
+				{ "slug": "notiz", "label": "Notiz", "type": "text" },
+				{
+					"slug": "zustand",
+					"label": "Zustand",
+					"type": "select",
+					"defaultValue": "fertig",
+					"indexed": true,
+					"validation": { "options": ["laeuft", "fertig"] }
+				},
+				{ "slug": "abgerechnet", "label": "Abgerechnet", "type": "boolean", "defaultValue": false },
+				{ "slug": "geloescht", "label": "Gelöscht", "type": "boolean", "defaultValue": false, "indexed": true },
+				{ "slug": "uid", "label": "Geräte-ID (technisch)", "type": "string", "indexed": true }
+			]
+		}
+	],
+	"content": {
+		"taetigkeiten": [
+			{ "id": "t-zuschneiden", "slug": "zuschneiden", "status": "published", "data": { "title": "Zuschneiden", "reihenfolge": 10, "aktiv": true } },
+			{ "id": "t-kanten", "slug": "kanten-anleimen", "status": "published", "data": { "title": "Kanten anleimen", "reihenfolge": 20, "aktiv": true } },
+			{ "id": "t-cnc", "slug": "cnc-fraesen", "status": "published", "data": { "title": "CNC-Fräsen", "reihenfolge": 30, "aktiv": true } },
+			{ "id": "t-planung", "slug": "planung", "status": "published", "data": { "title": "Planung", "reihenfolge": 40, "aktiv": true } },
+			{ "id": "t-aufmass", "slug": "aufmass", "status": "published", "data": { "title": "Aufmaß", "reihenfolge": 50, "aktiv": true } },
+			{ "id": "t-montage-werkstatt", "slug": "montage-werkstatt", "status": "published", "data": { "title": "Montage Werkstatt", "reihenfolge": 60, "aktiv": true } },
+			{ "id": "t-montage-baustelle", "slug": "montage-baustelle", "status": "published", "data": { "title": "Montage Baustelle", "reihenfolge": 70, "aktiv": true } },
+			{ "id": "t-lack", "slug": "oberflaeche-lack", "status": "published", "data": { "title": "Oberfläche/Lack", "reihenfolge": 80, "aktiv": true } },
+			{ "id": "t-fahrt", "slug": "fahrt", "status": "published", "data": { "title": "Fahrt", "reihenfolge": 90, "aktiv": true } },
+			{ "id": "t-sonstiges", "slug": "sonstiges", "status": "published", "data": { "title": "Sonstiges", "reihenfolge": 100, "aktiv": true } }
+		],
+		"kunden": [
+			{ "id": "k-test", "slug": "testkunde", "status": "published", "data": { "title": "Testkunde Mustermann", "ort": "Teststadt", "aktiv": true } }
+		],
+		"projekte": [
+			{ "id": "p-test", "slug": "99-001-testprojekt", "status": "published", "data": { "title": "Testprojekt Einbauschrank", "nummer": "99_001", "kunde": "$ref:k-test", "kunde_name": "Testkunde Mustermann", "projektstatus": "aktiv" } }
+		]
+	}
+}

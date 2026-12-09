@@ -5,6 +5,24 @@
 
 import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock } from "emdash";
 
+export interface Kunden {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  ort?: string;
+  telefon?: string;
+  notiz?: string;
+  aktiv?: boolean;
+  uid?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 export interface Page {
   id: string;
   slug: string | null;
@@ -35,9 +53,75 @@ export interface Post {
   terms?: Record<string, TaxonomyTerm[]>;
 }
 
+export interface Projekte {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  nummer?: string;
+  kunde?: string;
+  kunde_name?: string;
+  projektstatus?: "aktiv" | "abgeschlossen";
+  uid?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface Taetigkeiten {
+  id: string;
+  slug: string | null;
+  status: string;
+  title: string;
+  reihenfolge?: number;
+  aktiv?: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
+export interface Zeiteintraege {
+  id: string;
+  slug: string | null;
+  status: string;
+  title?: string;
+  mitarbeiter_id?: string;
+  mitarbeiter_name?: string;
+  kunde?: string;
+  kunde_name?: string;
+  projekt?: string;
+  projekt_nr?: string;
+  projekt_name?: string;
+  taetigkeit?: string;
+  start?: string;
+  ende?: string;
+  minuten?: number;
+  notiz?: string;
+  zustand?: "laeuft" | "fertig";
+  abgerechnet?: boolean;
+  geloescht?: boolean;
+  uid?: string;
+  createdAt: Date;
+  updatedAt: Date;
+  publishedAt: Date | null;
+  byline?: BylineSummary | null;
+  bylines?: ContentBylineCredit[];
+  terms?: Record<string, TaxonomyTerm[]>;
+}
+
 declare module "emdash" {
   interface EmDashCollections {
+    kunden: Kunden;
     pages: Page;
     posts: Post;
+    projekte: Projekte;
+    taetigkeiten: Taetigkeiten;
+    zeiteintraege: Zeiteintraege;
   }
 }

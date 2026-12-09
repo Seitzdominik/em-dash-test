@@ -1,0 +1,17 @@
+{
+	"name": "Zeiterfassung Werkstatt",
+	"short_name": "Zeit",
+	"description": "Arbeitszeiten je Projekt erfassen – auch offline.",
+	"lang": "de",
+	"start_url": "/zeit/",
+	"scope": "/zeit/",
+	"display": "standalone",
+	"orientation": "portrait",
+	"background_color": "#f7f7f5",
+	"theme_color": "#1a1a1a",
+	"icons": [
+		{ "src": "/zeit/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+		{ "src": "/zeit/icon-192.png", "sizes": "192x192", "type": "image/png" },
+		{ "src": "/zeit/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+	]
+}

@@ -1,0 +1,176 @@
+---
+/**
+ * Werkstatt-Zeiterfassung (PWA, offline-fähig).
+ *
+ * Die Seite ist für alle gleich (App-Hülle ohne Benutzerdaten), damit der Service
+ * Worker sie zwischenspeichern kann. Anmeldung, Daten und Abgleich macht
+ * /zeit/app.js über die Routen des Plugins „werkstatt“.
+ */
+import { EmDashHead } from "emdash/ui";
+import { createPublicPageContext } from "emdash/page";
+import DesignSystemFonts from "../../plugins/design-system/DesignSystemFonts.astro";
+import "../../styles/tokens.css";
+import "../../styles/theme.css";
+
+// Immer mit Schrägstrich am Ende, sonst greift der Service Worker (Bereich /zeit/) nicht
+if (!Astro.url.pathname.endsWith("/")) {
+	return Astro.redirect("/zeit/", 301);
+}
+
+const pageCtx = createPublicPageContext({
+	Astro,
+	kind: "custom",
+	pageType: "website",
+	title: "Zeiterfassung",
+	pageTitle: "Zeiterfassung",
+	seo: { robots: "noindex, nofollow" },
+});
+---
+
+<!doctype html>
+<html lang="de">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+		<meta name="robots" content="noindex, nofollow" />
+		<DesignSystemFonts />
+		<title>Zeiterfassung</title>
+		<EmDashHead page={pageCtx} />
+		<link rel="manifest" href="/zeit/manifest.webmanifest" />
+		<link rel="icon" href="/zeit/icon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/zeit/icon-192.png" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-title" content="Zeit" />
+		<link rel="stylesheet" href="/zeit/app.css" />
+		<script is:inline>
+			(function () {
+				var row = document.cookie.split("; ").find(function (i) { return i.startsWith("theme="); });
+				var theme = row ? row.slice(6) : null;
+				if (theme === "dark" || theme === "light") document.documentElement.classList.add(theme);
+			})();
+		</script>
+	</head>
+	<body>
+		<div class="wz">
+			<header class="wz-kopf">
+				<div>
+					<h1 class="wz-titel">Zeiterfassung</h1>
+					<p class="wz-ich" id="ich"></p>
+				</div>
+				<button type="button" class="wz-status" id="status" aria-live="polite">…</button>
+			</header>
+
+			<div class="wz-banner" id="update-banner" hidden>
+				<span>Neue Version verfügbar.</span>
+				<button type="button" class="wz-btn wz-btn--klein" id="update-jetzt">Aktualisieren</button>
+			</div>
+
+			<section class="wz-karte" id="anmelden" hidden>
+				<h2>Bitte anmelden</h2>
+				<p>Melde dich einmal mit deinem Passkey oder per E-Mail-Link an. Danach bleibst du auf diesem Handy angemeldet.</p>
+				<a class="wz-btn wz-btn--gross" href="/_emdash/admin/login?redirect=/zeit/">Anmelden</a>
+			</section>
+
+			<main id="app" hidden>
+				<section class="wz-karte wz-timer">
+					<button type="button" class="wz-auswahl" id="wahl-kunde">
+						<span class="wz-auswahl-label">Kunde</span>
+						<span class="wz-auswahl-wert" id="wert-kunde">Alle Kunden</span>
+					</button>
+					<button type="button" class="wz-auswahl" id="wahl-projekt">
+						<span class="wz-auswahl-label">Projekt</span>
+						<span class="wz-auswahl-wert" id="wert-projekt">Projekt wählen</span>
+					</button>
+
+					<div class="wz-uhr" id="uhr" aria-live="off">
+						<span id="uhr-hm">0:00</span><span class="wz-uhr-s" id="uhr-s">:00</span>
+					</div>
+					<p class="wz-uhr-info" id="uhr-info">Projekt wählen und Start drücken.</p>
+
+					<button type="button" class="wz-startstopp" id="startstopp" disabled>Start</button>
+				</section>
+
+				<section class="wz-karte">
+					<div class="wz-liste-kopf">
+						<h2>Einträge</h2>
+						<button type="button" class="wz-btn wz-btn--klein wz-btn--ghost" id="nachtragen">+ Nachtragen</button>
+					</div>
+					<div class="wz-filter">
+						<select id="filter-zeitraum" aria-label="Zeitraum">
+							<option value="woche">Diese Woche</option>
+							<option value="vorwoche">Letzte Woche</option>
+							<option value="monat">Dieser Monat</option>
+							<option value="vormonat">Letzter Monat</option>
+						</select>
+						<select id="filter-wer" aria-label="Mitarbeiter">
+							<option value="alle">Alle Mitarbeiter</option>
+							<option value="ich">Nur ich</option>
+						</select>
+					</div>
+					<p class="wz-summe" id="summe"></p>
+					<div id="liste" class="wz-liste"></div>
+					<button type="button" class="wz-btn wz-btn--ghost wz-btn--breit" id="export">CSV exportieren</button>
+				</section>
+			</main>
+		</div>
+
+		<!-- Auswahl Kunde/Projekt mit Suche -->
+		<dialog class="wz-dialog" id="dlg-wahl">
+			<form method="dialog" class="wz-dialog-inhalt">
+				<h2 id="wahl-titel">Auswahl</h2>
+				<input type="search" id="wahl-suche" placeholder="Suchen …" autocomplete="off" />
+				<div class="wz-wahl-liste" id="wahl-liste"></div>
+				<div class="wz-dialog-knoepfe">
+					<button type="button" class="wz-btn wz-btn--ghost" id="wahl-neu">+ Neu anlegen</button>
+					<button value="abbrechen" class="wz-btn wz-btn--ghost">Schließen</button>
+				</div>
+			</form>
+		</dialog>
+
+		<!-- Neuer Kunde / neues Projekt -->
+		<dialog class="wz-dialog" id="dlg-neu">
+			<form class="wz-dialog-inhalt" id="form-neu">
+				<h2 id="neu-titel">Neu anlegen</h2>
+				<label id="neu-nummer-feld">Projekt-Nr. <input name="nummer" placeholder="z. B. 26_073" autocomplete="off" /></label>
+				<label>Name <input name="name" required autocomplete="off" /></label>
+				<label id="neu-ort-feld">Ort <input name="ort" autocomplete="off" /></label>
+				<p class="wz-hinweis" id="neu-kunde-hinweis"></p>
+				<div class="wz-dialog-knoepfe">
+					<button type="button" class="wz-btn wz-btn--ghost" data-schliessen>Abbrechen</button>
+					<button type="submit" class="wz-btn">Anlegen</button>
+				</div>
+			</form>
+		</dialog>
+
+		<!-- Eintrag bearbeiten (nach Stopp, Nachtragen, Antippen) -->
+		<dialog class="wz-dialog" id="dlg-eintrag">
+			<form class="wz-dialog-inhalt" id="form-eintrag">
+				<h2 id="eintrag-titel">Eintrag</h2>
+				<p class="wz-hinweis" id="eintrag-projekt"></p>
+				<button type="button" class="wz-auswahl" id="eintrag-projekt-wahl">
+					<span class="wz-auswahl-label">Projekt</span>
+					<span class="wz-auswahl-wert" id="eintrag-projekt-wert">Projekt wählen</span>
+				</button>
+				<div class="wz-zeilen">
+					<label>Start <input type="datetime-local" name="start" required /></label>
+					<label>Ende <input type="datetime-local" name="ende" /></label>
+				</div>
+				<p class="wz-hinweis" id="eintrag-dauer"></p>
+				<fieldset class="wz-taetigkeiten">
+					<legend>Tätigkeit</legend>
+					<div id="taetigkeit-liste" class="wz-chips"></div>
+					<input name="taetigkeit" placeholder="… oder eigene Tätigkeit eingeben" autocomplete="off" />
+				</fieldset>
+				<label>Notiz <textarea name="notiz" rows="2"></textarea></label>
+				<div class="wz-dialog-knoepfe">
+					<button type="button" class="wz-btn wz-btn--ghost" id="eintrag-loeschen">Löschen</button>
+					<button type="button" class="wz-btn wz-btn--ghost" data-schliessen>Abbrechen</button>
+					<button type="submit" class="wz-btn">Speichern</button>
+				</div>
+			</form>
+		</dialog>
+
+		<script is:inline src="/zeit/app.js" type="module"></script>
+	</body>
+</html>
