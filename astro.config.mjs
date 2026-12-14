@@ -5,7 +5,7 @@ import { defineConfig, fontProviders } from "astro/config";
 import emdash from "emdash/astro";
 import { formsPlugin } from "@emdash-cms/plugin-forms";
 import { smtpMailer } from "./src/plugins/smtp-mailer/descriptor.ts";
-import { designSystem } from "./src/plugins/design-system/descriptor.ts";
+import { designSystem } from "emdash-design-system";
 import { firmendaten } from "emdash-firmendaten";
 import { werkstatt } from "./src/plugins/werkstatt/descriptor.ts";
 import { Features } from "lightningcss";

@@ -2,13 +2,14 @@ This is an EmDash site -- a CMS built on Astro with a full admin UI.
 
 ## Project rules (Seitz Dominik Visuals) – these override "Customisation" below
 
-- **Design is controlled by the Design-System plugin** (`src/plugins/design-system/`, admin: Plugins → Design-System). Do not restyle the site in `theme.css` or in component CSS. `theme.css` is only for rare technical exceptions the plugin cannot cover (add a comment explaining why). Fonts are managed by the plugin (self-hosted WOFF2 only) – do not add fonts in `astro.config.mjs` or load fonts from external hosts.
+- **Design is controlled by the Design-System plugin** (native plugin package `emdash-design-system`, admin: Plugins → Design System; docs in `node_modules/emdash-design-system/EINBAU.md`). Do not restyle the site in `theme.css` or in component CSS. `theme.css` is only for rare technical exceptions the plugin cannot cover (add a comment explaining why). Fonts are managed by the plugin (self-hosted WOFF2 only) – do not add fonts in `astro.config.mjs` or load fonts from external hosts.
 - **Never hard-code** colours, font sizes, spacing or radii in components. Use the variables:
   - Colour roles: `--color-bg`, `--color-surface`, `--color-fill`, `--color-text`, `--color-text-secondary`, `--color-muted`, `--color-border`, `--color-brand`, `--color-brand-hover`, `--color-on-brand`; palette: `--primary`, `--secondary`, `--tertiary`, custom palette colours and their shades (e.g. `--primary-50`).
   - Type: `--font-heading`, `--font-body`, fluid sizes `--text-xs` … `--text-4xl` (or template `--font-size-*`).
   - Spacing: fluid `--space-4xs` … `--space-4xl` and pairs like `--space-s-m`.
   - Radii: `--radius`, `--radius-lg`, `--radius-xl`, `--radius-full`. Buttons: `.btn` / `.btn--ghost`.
-  - Check `src/plugins/design-system/engine/` for the available variables before inventing new ones. New colours are added in the plugin palette, not in CSS.
+  - Check `node_modules/emdash-design-system/src/engine/` for the available variables before inventing new ones. New colours are added in the plugin palette, not in CSS.
+  - Logos: main logo in EmDash Settings; variants for dark backgrounds and print/invoices in Design System › Logos. Server code without Astro (PDF, e-mail, other plugins) reads resolved values via `emdash-design-system/server` (`readDesignTokens()`, `getLogo()`) – never copy hex values into code.
 - Every component must work in light and dark mode.
 - No visual page builder (EmVB is intentionally not used). Page structure: `sections` blocks field (`src/components/blocks/`) and content types with fixed fields + optional `sections`.
 - Company data comes from the native plugin package `emdash-firmendaten` (admin page "Firmendaten", MCP tools `firmendaten`; see its `EINBAU.md`). Use `{undt.key}` placeholders in content and SEO fields; templates read data via `getFirmendaten(Astro)` and render rich text with `<FirmendatenText>`. Blocks: Impressum, Anschrift, Footer, Rechtslinks, Datenschutz-Baustein.
