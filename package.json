@@ -20,7 +20,7 @@
     "@emdash-cms/plugin-forms": "^0.2.15",
     "astro": "^7.3.2",
     "emdash": "^1.7.0",
-    "emdash-design-system": "github:Seitzdominik/emdash-design-system#v0.2.0",
+    "emdash-design-system": "github:Seitzdominik/emdash-design-system#v0.2.1",
     "emdash-firmendaten": "github:Seitzdominik/emdash-firmendaten#v0.2.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
